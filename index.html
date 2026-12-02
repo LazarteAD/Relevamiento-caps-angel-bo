@@ -487,6 +487,49 @@ function drawChartHta() {
 updateDates();
 setInterval(updateDates, 60000);
 renderizarTodo();
+function guardarConexion() {
+  const url = document.getElementById("cfg-url").value.trim();
+  const clave = document.getElementById("cfg-clave").value.trim();
+  const msg = document.getElementById("cfg-msg");
+  if (!url.startsWith("https://script.google.com/macros/s/") || !url.endsWith("/exec")) {
+    msg.textContent = "❌ Esa dirección no sirve. Tiene que empezar con https://script.google.com/macros/s/ y terminar en /exec";
+    return;
+  }
+  if (!clave) {
+    msg.textContent = "❌ Falta la clave.";
+    return;
+  }
+  localStorage.setItem("posta_url", url);
+  localStorage.setItem("posta_clave", clave);
+  CONFIG.WEB_APP_URL = url;
+  CONFIG.TOKEN = clave;
+  msg.textContent = "✅ Guardado. Ahora tocá Probar conexión.";
+}
+
+async function probarConexion() {
+  const msg = document.getElementById("cfg-msg");
+  if (!CONFIG.WEB_APP_URL) {
+    msg.textContent = "❌ Primero guardá la conexión.";
+    return;
+  }
+  msg.textContent = "Probando...";
+  try {
+    const res = await fetch(CONFIG.WEB_APP_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ token: CONFIG.TOKEN, tipo: "test" })
+    });
+    const json = await res.json();
+    msg.textContent = json.ok ? "✅ Conectado a tu planilla." : "❌ " + json.error;
+  } catch (err) {
+    msg.textContent = "❌ No se pudo conectar. Revisá internet y la dirección.";
+  }
+}
+
+// Al abrir: muestra lo guardado y, si no hay conexión, abre la pestaña Conexión.
+document.getElementById("cfg-url").value = CONFIG.WEB_APP_URL;
+document.getElementById("cfg-clave").value = CONFIG.TOKEN;
+if (!CONFIG.WEB_APP_URL) document.querySelector('[data-tab="conexion"]').click();
 </script>
 </body>
 </html>
