@@ -301,8 +301,8 @@
 
 <script>
 const CONFIG = {
-  WEB_APP_URL: "https://script.google.com/macros/s/AKfycbznkh5kZCuFhbkn5AMXMS1CVlbpiP9a3n2PbsAzcqCgma_N8NabkMArRLnWpiIc6OF2iw/exec",
-  TOKEN: "Unahur"
+  WEB_APP_URL: localStorage.getItem("posta_url") || "",
+  TOKEN: localStorage.getItem("posta_clave") || ""
 };
 
 const LS_HTA = "caps_hta_records";
