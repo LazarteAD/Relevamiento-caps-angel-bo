@@ -277,7 +277,21 @@
     <p>CAPS Dr. Ángel Bo — William Morris, Hurlingham</p>
   </div>
 </section>
-</main>
+  <!-- PANEL CONEXIÓN -->
+<section id="panel-conexion" class="panel">
+  <div class="card">
+    <h2>Conexión con tu planilla</h2>
+    <p>Pegá la dirección de tu aplicación de Google Sheets y la clave que elegiste.</p>
+    <label>Dirección (URL)</label>
+    <input type="text" id="cfg-url" placeholder="https://script.google.com/macros/s/.../exec">
+    <label>Clave</label>
+    <input type="password" id="cfg-clave">
+    <button type="button" class="submit" onclick="guardarConexion()">💾 Guardar conexión</button>
+    <button type="button" class="submit" style="background:#374151;margin-top:10px" onclick="probarConexion()">🔌 Probar conexión</button>
+    <p id="cfg-msg" style="margin-top:12px;font-weight:600"></p>
+  </div>
+</section>
+  </main>
 
 <footer class="credit">
   <strong>UNAHUR</strong><br>
