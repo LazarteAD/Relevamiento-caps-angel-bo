@@ -411,8 +411,10 @@ document.getElementById("form-db").addEventListener("submit", async e => {
 });
 
 async function enviarDatos(tipo, payload) {
-  if (!CONFIG.WEB_APP_URL || CONFIG.WEB_APP_URL.includes("PEGA_TU_URL")) {
-    alert("Falta configurar la URL del Apps Script.");
+   if (!CONFIG.WEB_APP_URL) {
+    if (tipo === "hta") { htaRecords.push(payload); localStorage.setItem(LS_HTA, JSON.stringify(htaRecords)); }
+    else { dbRecords.push(payload); localStorage.setItem(LS_DB, JSON.stringify(dbRecords)); }
+    alert("Todavía no hay conexión con la planilla. El registro quedó en este dispositivo. Andá a la pestaña Conexión.");
     return false;
   }
 
