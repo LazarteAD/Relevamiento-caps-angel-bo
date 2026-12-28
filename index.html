@@ -287,7 +287,7 @@
       <h2>Usuario y planilla central</h2>
       <p id="sesion-actual" style="margin-bottom:12px;font-weight:600;">Sin sesión iniciada.</p>
       <label>URL de Apps Script (/exec)</label>
-      <input type="text" id="cfg-url" placeholder="https://script.google.com/macros/s/.../exec">
+      <input type="text" id="cfg-url" value="https://script.google.com/macros/s/AKfycbyUXFOfMEMjmbAb3KSl8CnSSahZDG06SbQRcCEtSgDdaNfpe58wflBtRgz2FKmUQj31NQ/exec" placeholder="https://script.google.com/macros/s/.../exec">
       <label>Partido / Municipio (para hoja General)</label>
       <input type="text" id="cfg-region" placeholder="Ej. Hurlingham">
       <label>Nombre del operador (al crear usuario)</label>
@@ -343,12 +343,13 @@ const CATALOGO_CAPS = {
   "ATEPAM": "Hurlingham"
 };
 
+const DEFAULT_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyUXFOfMEMjmbAb3KSl8CnSSahZDG06SbQRcCEtSgDdaNfpe58wflBtRgz2FKmUQj31NQ/exec";
 const DEFAULT_APARIENCIA = { modo: "light", primary: "#1e293b", accent: "#0f766e", bgUrl: "" };
 let APARIENCIA = { ...DEFAULT_APARIENCIA, ...JSON.parse(localStorage.getItem("posta_apariencia") || "{}") };
 let AUTH = JSON.parse(localStorage.getItem("posta_auth") || "null");
 
 const CONFIG = {
-  WEB_APP_URL: localStorage.getItem("posta_url") || "",
+  WEB_APP_URL: localStorage.getItem("posta_url") || DEFAULT_WEB_APP_URL,
   REGION: localStorage.getItem("posta_region") || "Hurlingham",
   CAPS: localStorage.getItem("posta_caps") || ""
 };
@@ -438,7 +439,7 @@ function renderSesionUI() {
 }
 
 async function authUsuario(action) {
-  const url = document.getElementById("cfg-url").value.trim();
+  const url = document.getElementById("cfg-url").value.trim() || DEFAULT_WEB_APP_URL;
   const region = document.getElementById("cfg-region").value.trim() || "Hurlingham";
   const nombre = document.getElementById("auth-nombre").value.trim();
   const email = document.getElementById("auth-email").value.trim();
