@@ -416,6 +416,8 @@ const CATALOGO_CAPS = {
 const DEFAULT_COLORES = { modo: "light", primary: "#1e293b", accent: "#0f766e" };
 let COLORES = { ...DEFAULT_COLORES, ...JSON.parse(localStorage.getItem("posta_colores") || "{}") };
 let AUTH = JSON.parse(sessionStorage.getItem("posta_auth") || "null");
+const LS_ALERTS_BY_CAPS = "posta_alertas_caps";
+let ALERTAS_CAPS = JSON.parse(localStorage.getItem(LS_ALERTS_BY_CAPS) || "{}");
 const CONFIG = {
   WEB_APP_URL: DEFAULT_WEB_APP_URL,
   REGION: sessionStorage.getItem("posta_region") || "Hurlingham",
@@ -445,6 +447,18 @@ function togglePass(inputId, btn) {
 function normalizarDni(v) { return String(v || "").replace(/\D/g, "").slice(0, 10); }
 function estaAutenticado() { return Boolean(AUTH && AUTH.email && AUTH.token); }
 function contextoBloqueado() { return Boolean(estaAutenticado() && CONFIG.CAPS); }
+function claveCaps(region, caps) {
+  return `${String(region || "Hurlingham").trim().toLowerCase()}::${String(caps || "General").trim().toLowerCase()}`;
+}
+function cargarAlertasParaCaps(region, caps) {
+  const cfg = ALERTAS_CAPS[claveCaps(region, caps)];
+  if (cfg) {
+    CONFIG.ALERT_EMAIL = cfg.email || "";
+    CONFIG.ALERT_TEL = cfg.tel || "";
+  }
+  document.getElementById("alert-email").value = CONFIG.ALERT_EMAIL;
+  document.getElementById("alert-tel").value = CONFIG.ALERT_TEL;
+}
 
 function actualizarBloqueoInicio() {
   const tabInicio = document.getElementById("tab-inicio");
@@ -558,9 +572,9 @@ function aplicarEstadoSesion() {
   if (!ok) { setStatus("local", "Sesión requerida"); irAPantalla("login"); }
   else {
     setStatus("cloud", "Conectado"); regionInput.value = CONFIG.REGION;
-    document.getElementById("alert-email").value = CONFIG.ALERT_EMAIL; document.getElementById("alert-tel").value = CONFIG.ALERT_TEL;
     if (CONFIG.CAPS && Object.prototype.hasOwnProperty.call(CATALOGO_CAPS, CONFIG.CAPS)) capsSelect.value = CONFIG.CAPS;
     else if (CONFIG.CAPS) { capsSelect.value = "otro"; capsCustom.style.display = "block"; capsCustom.value = CONFIG.CAPS; }
+    cargarAlertasParaCaps(CONFIG.REGION, CONFIG.CAPS || "General");
     irAPantalla(contextoBloqueado() ? "hta" : "inicio");
   }
 }
@@ -596,19 +610,25 @@ function confirmarContexto() {
   if (!info.nombre) { msg.textContent = "Seleccioná un CAPS antes de continuar."; return; }
   CONFIG.REGION = region; CONFIG.CAPS = info.nombre;
   sessionStorage.setItem("posta_region", CONFIG.REGION); sessionStorage.setItem("posta_caps", CONFIG.CAPS);
+  cargarAlertasParaCaps(CONFIG.REGION, CONFIG.CAPS);
   actualizarBloqueoInicio(); actualizarBadges(); msg.textContent = ""; irAPantalla("hta");
 }
 async function guardarConfigAlertas() {
-  const msg = document.getElementById("alert-cfg-msg"), emailAlerta = document.getElementById("alert-email").value.trim(), telefonoAlerta = document.getElementById("alert-tel").value.trim();
+  const msg = document.getElementById("alert-cfg-msg");
+  const emailAlerta = (document.getElementById("alert-email").value || "").trim().toLowerCase();
+  const telefonoAlerta = (document.getElementById("alert-tel").value || "").trim();
+  const region = regionInput.value.trim() || CONFIG.REGION;
   const info = obtenerCapsInfo(), capsTarget = info.nombre || CONFIG.CAPS || "General";
   CONFIG.ALERT_EMAIL = emailAlerta; CONFIG.ALERT_TEL = telefonoAlerta;
   localStorage.setItem("posta_alert_email", emailAlerta); localStorage.setItem("posta_alert_tel", telefonoAlerta);
+  ALERTAS_CAPS[claveCaps(region, capsTarget)] = { email: emailAlerta, tel: telefonoAlerta };
+  localStorage.setItem(LS_ALERTS_BY_CAPS, JSON.stringify(ALERTAS_CAPS));
   if (!estaAutenticado()) { msg.textContent = "Guardado local."; return; }
   msg.textContent = "Guardando destinatario de alertas...";
   try {
-    const res = await fetch(CONFIG.WEB_APP_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "save_alerts", email: AUTH.email, token: AUTH.token, region: regionInput.value.trim() || CONFIG.REGION, caps: capsTarget, emailAlerta, telefonoAlerta }) });
+    const res = await fetch(CONFIG.WEB_APP_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "save_alerts", email: AUTH.email, token: AUTH.token, region, caps: capsTarget, emailAlerta, telefonoAlerta }) });
     const json = await res.json();
-    msg.textContent = json.ok ? "Destinatario de alertas guardado." : (json.error || "No se pudo guardar.");
+    msg.textContent = json.ok ? `Destinatario de alertas guardado: ${emailAlerta || "sin mail"}.` : (json.error || "No se pudo guardar.");
   } catch (err) { msg.textContent = "Guardado local (sin red)."; }
 }
 function cerrarSesion() {
@@ -616,7 +636,11 @@ function cerrarSesion() {
   sessionStorage.removeItem("posta_auth"); sessionStorage.removeItem("posta_caps");
   CONFIG.CAPS = ""; renderizarTodo(); aplicarEstadoSesion();
 }
-capsSelect.addEventListener("change", () => { capsCustom.style.display = capsSelect.value === "otro" ? "block" : "none"; });
+capsSelect.addEventListener("change", () => {
+  capsCustom.style.display = capsSelect.value === "otro" ? "block" : "none";
+  const info = obtenerCapsInfo();
+  if (info.nombre) cargarAlertasParaCaps(regionInput.value || CONFIG.REGION, info.nombre);
+});
 
 function calcularIMC(pesoRaw, tallaRaw) {
   const peso = Number(pesoRaw); let talla = Number(tallaRaw);
@@ -644,7 +668,8 @@ async function postearPayload(tipo, payload, regionOverride) {
   return json;
 }
 function buildWhatsAppAlertLink(tipo, payload) {
-  const digits = String(CONFIG.ALERT_TEL || "").replace(/\D/g, "");
+  const cfg = ALERTAS_CAPS[claveCaps(CONFIG.REGION, payload.caps || CONFIG.CAPS)] || {};
+  const digits = String(cfg.tel || CONFIG.ALERT_TEL || "").replace(/\D/g, "");
   if (!digits) return "";
   const detalle = tipo === "hta" ? `PA ${payload.sistolica}/${payload.diastolica} mmHg (${payload.clasificacion})` : `FINDRISC ${payload.puntaje} pts (${payload.riesgo})`;
   const txt = `Alerta Posta (${CONFIG.REGION} - ${payload.caps}): ${payload.nombre} (DNI ${payload.dni}), ${payload.edad}a, ${detalle}. Tel: ${payload.telefono || "s/d"}. Gestionar turno.`;
@@ -666,8 +691,9 @@ function abrirModalAlerta(tipo, payload, jsonResp) {
   const title = document.getElementById("alert-modal-title");
   const body = document.getElementById("alert-modal-body");
   const waBtn = document.getElementById("alert-modal-wa");
+  const destinoReal = (jsonResp && jsonResp.alertTo) || (payload && payload.alertEmailConfig) || CONFIG.ALERT_EMAIL || "sin correo configurado";
   const detalle = tipo === "hta" ? `PA: <strong>${payload.sistolica}/${payload.diastolica} mmHg</strong> (${payload.clasificacion})` : `FINDRISC: <strong>${payload.puntaje} pts</strong> (${payload.riesgo})`;
-  const mailEstado = jsonResp && jsonResp.alertSent ? `Mail enviado a ${CONFIG.ALERT_EMAIL || "destinatario"}` : ((jsonResp && jsonResp.alertError) || "Revisar envío de mail / WhatsApp");
+  const mailEstado = jsonResp && jsonResp.alertSent ? `Mail enviado a ${destinoReal}` : ((jsonResp && jsonResp.alertError) || `Destino: ${destinoReal}`);
   title.textContent = tipo === "hta" ? `Alerta de presión arterial — ${payload.clasificacion}` : `Alerta FINDRISC — Riesgo ${payload.riesgo}`;
   body.innerHTML = `<div><strong>Paciente:</strong> ${payload.nombre || "—"} · <strong>DNI:</strong> ${payload.dni}</div><div><strong>Ubicación:</strong> ${CONFIG.REGION} · ${payload.caps}</div><div><strong>Parámetro:</strong> ${detalle}</div><div><strong>Teléfono paciente:</strong> ${payload.telefono || "Sin dato"}</div><div style="margin-top:6px;font-size:.84rem;"><strong>Notificación:</strong> ${mailEstado}</div>`;
   const wa = buildWhatsAppAlertLink(tipo, payload);
@@ -680,7 +706,14 @@ async function enviarDatos(tipo, payload) {
   const resBox = document.getElementById(tipo + "-result");
   if (!estaAutenticado()) { aplicarEstadoSesion(); return; }
   if (!CONFIG.CAPS) { resBox.className = "result show danger"; resBox.innerHTML = "Volvé a 'Inicio / CAPS' y seleccioná el CAPS."; return; }
-  payload.caps = CONFIG.CAPS; payload.capsDireccion = obtenerCapsInfo().direccion;
+  const cfg = ALERTAS_CAPS[claveCaps(CONFIG.REGION, CONFIG.CAPS)] || {};
+  const emailManual = (document.getElementById("alert-email").value || cfg.email || CONFIG.ALERT_EMAIL || "").trim().toLowerCase();
+  const telManual = (document.getElementById("alert-tel").value || cfg.tel || CONFIG.ALERT_TEL || "").trim();
+  CONFIG.ALERT_EMAIL = emailManual;
+  CONFIG.ALERT_TEL = telManual;
+  payload.caps = CONFIG.CAPS;
+  payload.capsDireccion = obtenerCapsInfo().direccion;
+  payload.alertEmailConfig = emailManual;
   guardarEnPadronLocal(payload, tipo === "hta" ? "HTA" : "Diabetes");
 
   setStatus("saving", "Guardando...");
@@ -694,7 +727,8 @@ async function enviarDatos(tipo, payload) {
     let extra = "";
     if (payload.alerta === "Sí") {
       const wa = buildWhatsAppAlertLink(tipo, payload);
-      extra = `<br><small>${json.alertSent ? "Mail de alerta enviado a " + CONFIG.ALERT_EMAIL : (json.alertError || "Caso en alerta clínica.")}</small>`;
+      const destinoReal = json.alertTo || payload.alertEmailConfig || CONFIG.ALERT_EMAIL || "sin correo configurado";
+      extra = `<br><small>${json.alertSent ? "Mail de alerta enviado a " + destinoReal : (json.alertError || "Caso en alerta clínica.")}</small>`;
       if (wa) extra += `<br><a class="wa-btn" target="_blank" rel="noopener" href="${wa}">Avisar por WhatsApp para turno</a>`;
       abrirModalAlerta(tipo, payload, json);
     }
