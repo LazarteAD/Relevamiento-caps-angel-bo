@@ -7,16 +7,8 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <style>
   :root {
-    --primary: #1e293b;
-    --primary-hover: #0f172a;
-    --secondary: #475569;
-    --accent: #0f766e;
-    --danger: #991b1b;
-    --bg: #eef2f6;
-    --card: #ffffff;
-    --border: #cbd5e1;
-    --text: #1e293b;
-    --muted: #64748b;
+    --primary: #1e293b; --primary-hover: #0f172a; --secondary: #475569; --accent: #0f766e;
+    --danger: #991b1b; --bg: #eef2f6; --card: #ffffff; --border: #cbd5e1; --text: #1e293b; --muted: #64748b;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
   body { background: var(--bg); color: var(--text); padding-bottom: 40px; line-height: 1.45; }
@@ -48,7 +40,16 @@
   label { display: block; font-size: .85rem; font-weight: 600; margin-bottom: 4px; color: var(--muted); }
   input, select { width: 100%; padding: 11px 12px; font-size: .98rem; border: 1.5px solid var(--border); border-radius: 8px; margin-bottom: 12px; background: var(--card); color: var(--text); }
   input:focus, select:focus { outline: none; border-color: var(--accent); }
+  .pass-wrap { display: flex; gap: 8px; align-items: stretch; margin-bottom: 12px; }
+  .pass-wrap input { margin-bottom: 0; flex: 1; }
+  .pass-toggle { padding: 0 12px; border-radius: 8px; border: 1.5px solid var(--border); background: transparent; color: var(--text); font-size: .84rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
   .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .dni-row { display: flex; gap: 8px; align-items: stretch; margin-bottom: 8px; }
+  .dni-row input { margin-bottom: 0; flex: 1; }
+  .dni-btn { padding: 0 14px; border-radius: 8px; border: 1.5px solid var(--accent); background: transparent; color: var(--accent); font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .dni-info { font-size: .84rem; padding: 8px 10px; border-radius: 8px; margin-bottom: 12px; display: none; background: rgba(15,118,110,.1); border: 1px solid rgba(15,118,110,.35); }
+  .dni-info.show { display: block; }
+  .dni-hist { margin-top: 6px; font-size: .8rem; color: var(--muted); }
   button.submit { width: 100%; padding: 13px; font-size: .98rem; font-weight: 700; background: var(--primary); color: #fff; border: none; border-radius: 8px; cursor: pointer; transition: .18s; margin-top: 6px; }
   button.submit:hover { background: var(--primary-hover); }
   button.secondary-btn { background: var(--secondary); }
@@ -89,10 +90,23 @@
   table.balance-table th { background: rgba(148,163,184,.18); font-weight: 700; }
   .print-header { display: none; margin-bottom: 16px; border-bottom: 2px solid #1e293b; padding-bottom: 10px; }
   .auth-box { max-width: 460px; margin: 24px auto; }
+  .live-alert-banner { display: none; margin-bottom: 12px; padding: 10px 12px; border-radius: 8px; border: 1.5px solid #ef4444; background: #fef2f2; color: #991b1b; font-size: .88rem; font-weight: 700; }
+  .live-alert-banner.show { display: block; }
+  .alert-modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, .72); z-index: 999; align-items: center; justify-content: center; padding: 16px; }
+  .alert-modal-backdrop.show { display: flex; }
+  .alert-modal { width: 100%; max-width: 480px; background: var(--card); color: var(--text); border: 3px solid #dc2626; border-radius: 14px; padding: 22px; box-shadow: 0 24px 60px rgba(0,0,0,.45); animation: alertShake .28s ease-out; }
+  @keyframes alertShake { 0% { transform: scale(.94); } 60% { transform: scale(1.02); } 100% { transform: scale(1); } }
+  .alert-modal-tag { display: inline-block; background: #dc2626; color: #fff; font-size: .76rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; margin-bottom: 10px; }
+  .alert-modal h3 { font-size: 1.25rem; color: #991b1b; margin-bottom: 8px; }
+  body.theme-dark .alert-modal h3 { color: #fca5a5; }
+  .alert-modal-box { background: rgba(220, 38, 38, .08); border: 1px solid rgba(220, 38, 38, .35); border-radius: 10px; padding: 12px; font-size: .92rem; margin: 12px 0 16px; }
+  .alert-modal-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .alert-modal-actions .wa-btn { margin-top: 0; flex: 1; text-align: center; }
+  .alert-modal-close { flex: 1; padding: 10px 14px; border-radius: 8px; border: none; background: var(--primary); color: #fff; font-weight: 700; cursor: pointer; }
   footer.credit { text-align: center; padding: 24px 18px; margin-top: 36px; background: var(--primary); color: #e2e8f0; font-size: .85rem; border-top: 3px solid var(--accent); }
   @media print {
     body { background: #fff !important; color: #0f172a !important; padding-bottom: 0; }
-    header, nav.tabs, footer.credit, .no-print { display: none !important; }
+    header, nav.tabs, footer.credit, .no-print, .alert-modal-backdrop { display: none !important; }
     main { max-width: 100%; padding: 0; }
     .panel { display: none !important; }
     #panel-resumen.panel { display: block !important; }
@@ -130,11 +144,12 @@
       <label>Correo electrónico</label>
       <input type="email" id="login-email" placeholder="operador@municipio.gob.ar" autocomplete="username">
       <label>Contraseña</label>
-      <input type="password" id="login-clave" placeholder="Tu contraseña" autocomplete="current-password">
-      <button type="button" class="submit" onclick="iniciarSesion()">Iniciar sesión</button>
-      <div style="text-align:center;margin-top:14px;">
-        <button type="button" class="link-btn" onclick="irAPantalla('registro')">Crear usuario</button>
+      <div class="pass-wrap">
+        <input type="password" id="login-clave" placeholder="Tu contraseña" autocomplete="current-password">
+        <button type="button" class="pass-toggle" onclick="togglePass('login-clave', this)">Ver</button>
       </div>
+      <button type="button" class="submit" onclick="iniciarSesion()">Iniciar sesión</button>
+      <div style="text-align:center;margin-top:14px;"><button type="button" class="link-btn" onclick="irAPantalla('registro')">Crear usuario</button></div>
       <p id="login-msg" style="margin-top:12px;font-weight:600;text-align:center;"></p>
     </div>
   </section>
@@ -148,13 +163,17 @@
       <label>Correo electrónico</label>
       <input type="email" id="reg-email" placeholder="operador@municipio.gob.ar">
       <label>Contraseña (mín. 6 caracteres)</label>
-      <input type="password" id="reg-clave" placeholder="Crear contraseña">
-      <label>Repetir contraseña</label>
-      <input type="password" id="reg-clave2" placeholder="Validar contraseña">
-      <button type="button" class="submit secondary-btn" onclick="crearUsuario()">Crear usuario</button>
-      <div style="text-align:center;margin-top:14px;">
-        <button type="button" class="link-btn" onclick="irAPantalla('login')">Volver a Iniciar sesión</button>
+      <div class="pass-wrap">
+        <input type="password" id="reg-clave" placeholder="Crear contraseña">
+        <button type="button" class="pass-toggle" onclick="togglePass('reg-clave', this)">Ver</button>
       </div>
+      <label>Repetir contraseña</label>
+      <div class="pass-wrap">
+        <input type="password" id="reg-clave2" placeholder="Validar contraseña">
+        <button type="button" class="pass-toggle" onclick="togglePass('reg-clave2', this)">Ver</button>
+      </div>
+      <button type="button" class="submit secondary-btn" onclick="crearUsuario()">Crear usuario</button>
+      <div style="text-align:center;margin-top:14px;"><button type="button" class="link-btn" onclick="irAPantalla('login')">Volver a Iniciar sesión</button></div>
       <p id="reg-msg" style="margin-top:12px;font-weight:600;text-align:center;"></p>
     </div>
   </section>
@@ -189,16 +208,11 @@
 
       <div class="card">
         <h2>Alertas y derivación de turnos</h2>
-        <p style="color:var(--muted);font-size:.88rem;margin-bottom:12px;">Destinatario para avisos ante HTA elevada/baja o posible diabetes (gestión de turnos).</p>
+        <p style="color:var(--muted);font-size:.88rem;margin-bottom:12px;">Destinatario de la persona que recibirá todas las alertas (encargado/a del CAPS o enfermería).</p>
         <label>Correo electrónico de alertas</label>
         <input type="email" id="alert-email" placeholder="turnos.caps@municipio.gob.ar">
-        <label>Teléfono de alertas (WhatsApp / llamada)</label>
+        <label>Teléfono de alertas (WhatsApp)</label>
         <input type="tel" id="alert-tel" placeholder="Ej. 5491155551234">
-        <label>Alcance de la regla</label>
-        <select id="alert-scope">
-          <option value="CAPS">Solo el CAPS seleccionado</option>
-          <option value="General">Todo el Partido / Municipio</option>
-        </select>
         <button type="button" class="submit accent-btn" onclick="guardarConfigAlertas()">Guardar contacto de alertas</button>
         <p id="alert-cfg-msg" style="margin-top:10px;font-weight:600;"></p>
       </div>
@@ -231,16 +245,19 @@
           <span>📅</span>
           <div><div class="auto-fecha-label">Fecha automática</div><div class="auto-fecha-value" id="hta-fecha-preview">—</div></div>
         </div>
-        <div class="row">
-          <div><label>DNI (sin puntos) *</label><input type="text" id="hta-dni" inputmode="numeric" pattern="[0-9]{7,10}" required placeholder="Ej. 35123456"></div>
-          <div><label>Edad *</label><input type="number" id="hta-edad" min="1" max="120" required></div>
+        <label>1. DNI del paciente (sin puntos) *</label>
+        <div class="dni-row">
+          <input type="text" id="hta-dni" inputmode="numeric" pattern="[0-9]{7,10}" required placeholder="Ej. 35123456" onblur="buscarPacientePorDni('hta')">
+          <button type="button" class="dni-btn" onclick="buscarPacientePorDni('hta')">Buscar</button>
         </div>
+        <div id="hta-dni-info" class="dni-info"></div>
+
         <label>Nombre y apellido *</label>
         <input type="text" id="hta-nombre" required placeholder="Nombre y apellido">
-        <label>Sexo *</label>
-        <select id="hta-sexo" required>
-          <option value="">Elegir…</option><option value="F">Femenino</option><option value="M">Masculino</option><option value="X">Otro</option>
-        </select>
+        <div class="row">
+          <div><label>Edad *</label><input type="number" id="hta-edad" min="1" max="120" required></div>
+          <div><label>Sexo *</label><select id="hta-sexo" required><option value="">Elegir…</option><option value="F">Femenino</option><option value="M">Masculino</option><option value="X">Otro</option></select></div>
+        </div>
         <div class="row">
           <div><label>Peso (kg) *</label><input type="number" id="hta-peso" step="0.1" min="1" max="400" required></div>
           <div><label>Talla (m) *</label><input type="number" id="hta-talla" step="0.01" min="0.5" max="250" required placeholder="Ej. 1.70"></div>
@@ -249,6 +266,7 @@
           <div><label>Sistólica *</label><input type="number" id="hta-sis" min="50" max="300" required></div>
           <div><label>Diastólica *</label><input type="number" id="hta-dia" min="30" max="200" required></div>
         </div>
+        <div id="hta-live-alert" class="live-alert-banner"></div>
         <label>Teléfono</label>
         <input type="tel" id="hta-tel">
         <button type="submit" class="submit">Guardar control</button>
@@ -272,14 +290,19 @@
           <span>📅</span>
           <div><div class="auto-fecha-label">Fecha automática</div><div class="auto-fecha-value" id="db-fecha-preview">—</div></div>
         </div>
-        <div class="row">
-          <div><label>DNI (sin puntos) *</label><input type="text" id="db-dni" inputmode="numeric" pattern="[0-9]{7,10}" required placeholder="Ej. 35123456"></div>
-          <div><label>Edad *</label><input type="number" id="db-edad" min="1" max="120" required></div>
+        <label>1. DNI del paciente (sin puntos) *</label>
+        <div class="dni-row">
+          <input type="text" id="db-dni" inputmode="numeric" pattern="[0-9]{7,10}" required placeholder="Ej. 35123456" onblur="buscarPacientePorDni('db')">
+          <button type="button" class="dni-btn" onclick="buscarPacientePorDni('db')">Buscar</button>
         </div>
+        <div id="db-dni-info" class="dni-info"></div>
+
         <label>Nombre y apellido *</label>
         <input type="text" id="db-nombre" required placeholder="Nombre y apellido">
-        <label>Sexo *</label>
-        <select id="db-sexo" required><option value="">Elegir…</option><option value="F">Femenino</option><option value="M">Masculino</option></select>
+        <div class="row">
+          <div><label>Edad *</label><input type="number" id="db-edad" min="1" max="120" required></div>
+          <div><label>Sexo *</label><select id="db-sexo" required><option value="">Elegir…</option><option value="F">Femenino</option><option value="M">Masculino</option></select></div>
+        </div>
         <div class="row">
           <div><label>Peso (kg) *</label><input type="number" id="db-peso" step="0.1" min="1" max="400" required></div>
           <div><label>Talla (m) *</label><input type="number" id="db-talla" step="0.01" min="0.5" max="250" required placeholder="Ej. 1.70"></div>
@@ -310,37 +333,14 @@
       <h2 style="margin-bottom:4px;">Balance Epidemiológico — Posta de Tamizaje (UNAHUR)</h2>
       <div id="print-meta" style="font-size:.9rem;color:#334155;"></div>
     </div>
-
     <div class="card no-print">
       <h2>Consulta poblacional</h2>
       <div class="filter-bar">
-        <div>
-          <label>Alcance (CAPS o General)</label>
-          <select id="filtro-caps" onchange="renderPanelResumen()">
-            <option value="__ALL__">General (todos los CAPS)</option>
-          </select>
-        </div>
-        <div>
-          <label>Año</label>
-          <select id="filtro-anio" onchange="renderPanelResumen()">
-            <option value="__ALL__">Todos</option>
-          </select>
-        </div>
-        <div>
-          <label>Mes</label>
-          <select id="filtro-mes" onchange="renderPanelResumen()">
-            <option value="__ALL__">Todos</option>
-            <option value="01">Enero</option><option value="02">Febrero</option><option value="03">Marzo</option>
-            <option value="04">Abril</option><option value="05">Mayo</option><option value="06">Junio</option>
-            <option value="07">Julio</option><option value="08">Agosto</option><option value="09">Septiembre</option>
-            <option value="10">Octubre</option><option value="11">Noviembre</option><option value="12">Diciembre</option>
-          </select>
-        </div>
-        <div style="flex:0;min-width:190px;">
-          <button type="button" class="submit" style="margin-top:0;" onclick="cargarDatosCentrales()">Actualizar desde planilla</button>
-        </div>
+        <div><label>Alcance (CAPS o General)</label><select id="filtro-caps" onchange="renderPanelResumen()"><option value="__ALL__">General (todos los CAPS)</option></select></div>
+        <div><label>Año</label><select id="filtro-anio" onchange="renderPanelResumen()"><option value="__ALL__">Todos</option></select></div>
+        <div><label>Mes</label><select id="filtro-mes" onchange="renderPanelResumen()"><option value="__ALL__">Todos</option><option value="01">Enero</option><option value="02">Febrero</option><option value="03">Marzo</option><option value="04">Abril</option><option value="05">Mayo</option><option value="06">Junio</option><option value="07">Julio</option><option value="08">Agosto</option><option value="09">Septiembre</option><option value="10">Octubre</option><option value="11">Noviembre</option><option value="12">Diciembre</option></select></div>
+        <div style="flex:0;min-width:190px;"><button type="button" class="submit" style="margin-top:0;" onclick="cargarDatosCentrales()">Actualizar desde planilla</button></div>
       </div>
-
       <div class="action-bar">
         <button type="button" class="submit accent-btn" onclick="imprimirBalance()">Imprimir / Guardar PDF</button>
         <button type="button" class="submit secondary-btn" onclick="exportarBalanceCSV()">Exportar CSV (balance)</button>
@@ -349,36 +349,24 @@
       </div>
       <p id="resumen-source-msg" style="margin-top:10px;font-size:.88rem;color:var(--muted);"></p>
     </div>
-
     <div class="grid grid-4">
       <div class="card kpi"><div class="kpi-val" id="kpi-hta">0</div><div class="kpi-label">Registros HTA</div></div>
       <div class="card kpi"><div class="kpi-val" id="kpi-db">0</div><div class="kpi-label">Registros Diabetes</div></div>
       <div class="card kpi"><div class="kpi-val" id="kpi-alertas" style="color:#991b1b">0</div><div class="kpi-label">Alertas clínicas</div></div>
       <div class="card kpi"><div class="kpi-val" id="kpi-edad">—</div><div class="kpi-label">Edad promedio</div></div>
     </div>
-
     <div class="grid">
       <div class="card"><h2 id="titulo-chart-caps">Cobertura por CAPS (HTA vs. Diabetes)</h2><div class="chart-wrap"><canvas id="chart-caps"></canvas></div></div>
       <div class="card"><h2>Rangos etarios</h2><div class="chart-wrap"><canvas id="chart-edad"></canvas></div></div>
     </div>
-
     <div class="grid">
       <div class="card"><h2>Distribución por sexo</h2><div class="chart-wrap"><canvas id="chart-sexo"></canvas></div></div>
       <div class="card"><h2>Evolución mensual de controles</h2><div class="chart-wrap"><canvas id="chart-mes"></canvas></div></div>
     </div>
-
     <div class="card">
       <h2>Tabla de balance por CAPS</h2>
-      <div class="table-wrap">
-        <table class="balance-table">
-          <thead>
-            <tr><th>CAPS</th><th>HTA</th><th>Diabetes</th><th>Alertas</th><th>Edad prom.</th></tr>
-          </thead>
-          <tbody id="tabla-balance-body"></tbody>
-        </table>
-      </div>
+      <div class="table-wrap"><table class="balance-table"><thead><tr><th>CAPS</th><th>HTA</th><th>Diabetes</th><th>Alertas</th><th>Edad prom.</th></tr></thead><tbody id="tabla-balance-body"></tbody></table></div>
     </div>
-
     <div class="card no-print">
       <h2>Cola offline</h2>
       <p id="sync-status-msg">Sin registros pendientes.</p>
@@ -387,6 +375,19 @@
   </section>
 </main>
 
+<div id="alert-modal-backdrop" class="alert-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="alert-modal-title">
+  <div class="alert-modal">
+    <span class="alert-modal-tag">Alerta clínica detectada</span>
+    <h3 id="alert-modal-title">Parámetro fuera de rango</h3>
+    <p id="alert-modal-sub" style="color:var(--muted);font-size:.9rem;">Se notificó según la configuración de alertas de esta sesión.</p>
+    <div id="alert-modal-body" class="alert-modal-box"></div>
+    <div class="alert-modal-actions">
+      <a id="alert-modal-wa" class="wa-btn" target="_blank" rel="noopener" style="display:none;">Avisar por WhatsApp</a>
+      <button type="button" class="alert-modal-close" onclick="cerrarModalAlerta()">Entendido, continuar</button>
+    </div>
+  </div>
+</div>
+
 <footer class="credit">
   <strong>Posta de Tamizaje</strong> · Registro clínico comunitario<br>
   <span>Universidad Nacional de Hurlingham (UNAHUR)</span>
@@ -394,47 +395,108 @@
 
 <script>
 const DEFAULT_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyUXFOfMEMjmbAb3KSl8CnSSahZDG06SbQRcCEtSgDdaNfpe58wflBtRgz2FKmUQj31NQ/exec";
-
 const CATALOGO_CAPS = {
-  "Ángel Bo": "Potosí y Levalle (B° San Damián)",
-  "San José Obrero": "Quequén y Levalle",
-  "21 de Agosto": "Granada 2349 (B° El Destino)",
-  "Barrio Mitre": "Palermo 555 (B° Bartolomé Mitre)",
-  "2 de Abril": "La Trilla y Ciudadela (B° 2 de Abril)",
-  "2 de Junio": "Ernesto Plass y Nightingale",
-  "Ramón Carrillo": "Manuela Pedraza 750 (y Niza)",
-  "Eva Perón": "J. Jufré 2263",
-  "El Libertador": "Franklin y Carabelas (B° El Libertador)",
-  "San Damián y Morris": "Ojeda e/ Costanera y Albéniz 2381",
-  "Villa Club": "Paso Morales 294 (esq. Los Patos)",
-  "ATEPAM": "Hurlingham"
+  "Ángel Bo": "Potosí y Levalle (B° San Damián)", "San José Obrero": "Quequén y Levalle",
+  "21 de Agosto": "Granada 2349 (B° El Destino)", "Barrio Mitre": "Palermo 555 (B° Bartolomé Mitre)",
+  "2 de Abril": "La Trilla y Ciudadela (B° 2 de Abril)", "2 de Junio": "Ernesto Plass y Nightingale",
+  "Ramón Carrillo": "Manuela Pedraza 750 (y Niza)", "Eva Perón": "J. Jufré 2263",
+  "El Libertador": "Franklin y Carabelas (B° El Libertador)", "San Damián y Morris": "Ojeda e/ Costanera y Albéniz 2381",
+  "Villa Club": "Paso Morales 294 (esq. Los Patos)", "ATEPAM": "Hurlingham"
 };
-
 const DEFAULT_COLORES = { modo: "light", primary: "#1e293b", accent: "#0f766e" };
 let COLORES = { ...DEFAULT_COLORES, ...JSON.parse(localStorage.getItem("posta_colores") || "{}") };
-
 let AUTH = JSON.parse(sessionStorage.getItem("posta_auth") || "null");
-
 const CONFIG = {
   WEB_APP_URL: DEFAULT_WEB_APP_URL,
   REGION: sessionStorage.getItem("posta_region") || "Hurlingham",
   CAPS: sessionStorage.getItem("posta_caps") || "",
   ALERT_EMAIL: localStorage.getItem("posta_alert_email") || "",
-  ALERT_TEL: localStorage.getItem("posta_alert_tel") || "",
-  ALERT_SCOPE: localStorage.getItem("posta_alert_scope") || "CAPS"
+  ALERT_TEL: localStorage.getItem("posta_alert_tel") || ""
 };
-
 let htaSession = [], dbSession = [], htaCentral = [], dbCentral = [];
 const LS_PENDING = "caps_pending_queue";
+const LS_PADRON  = "caps_padron_dni";
 let pendingQueue = JSON.parse(localStorage.getItem(LS_PENDING) || "[]");
+let padronLocal  = JSON.parse(localStorage.getItem(LS_PADRON) || "{}");
 let chartHta = null, chartCaps = null, chartEdad = null, chartSexo = null, chartMes = null;
 
 const regionInput = document.getElementById("region-input");
 const capsSelect = document.getElementById("caps-select");
 const capsCustom = document.getElementById("caps-custom");
 
+function togglePass(inputId, btn) {
+  const el = document.getElementById(inputId);
+  if (!el) return;
+  const mostrar = el.type === "password";
+  el.type = mostrar ? "text" : "password";
+  btn.textContent = mostrar ? "Ocultar" : "Ver";
+}
+
 function normalizarDni(v) { return String(v || "").replace(/\D/g, "").slice(0, 10); }
 function estaAutenticado() { return Boolean(AUTH && AUTH.email && AUTH.token); }
+
+function guardarEnPadronLocal(payload, tipoLabel) {
+  const dni = normalizarDni(payload.dni);
+  if (!dni) return;
+  const prev = padronLocal[dni] || { dni, historial: [] };
+  padronLocal[dni] = {
+    dni,
+    nombre: payload.nombre || prev.nombre || "",
+    edad: payload.edad || prev.edad || "",
+    sexo: payload.sexo || prev.sexo || "",
+    telefono: payload.telefono || prev.telefono || "",
+    ultimoCaps: payload.caps || prev.ultimoCaps || "",
+    ultimaVisita: payload.fecha || new Date().toISOString(),
+    historial: [
+      { tipo: tipoLabel, fecha: payload.fecha || new Date().toISOString(), caps: payload.caps || "", alerta: payload.alerta || "No" },
+      ...(prev.historial || [])
+    ].slice(0, 8)
+  };
+  localStorage.setItem(LS_PADRON, JSON.stringify(padronLocal));
+}
+
+function pintarInfoPaciente(pref, paciente, historial) {
+  const box = document.getElementById(pref + "-dni-info");
+  if (!paciente && (!historial || !historial.length)) { box.className = "dni-info"; box.innerHTML = ""; return; }
+  const p = paciente || {};
+  const histTxt = (historial || []).slice(0, 4).map(h => `${h.tipo} (${h.dato || h.alerta} · ${h.caps || ""})`).join(" · ");
+  box.className = "dni-info show";
+  box.innerHTML = `<strong>Paciente ya registrado:</strong> ${p.nombre || "—"} · DNI ${p.dni || ""}${p.visitas ? ` · ${p.visitas} visita(s)` : ""}${histTxt ? `<div class="dni-hist">Historial: ${histTxt}</div>` : ""}`;
+}
+
+async function buscarPacientePorDni(pref) {
+  const dni = normalizarDni(document.getElementById(pref + "-dni").value);
+  document.getElementById(pref + "-dni").value = dni;
+  if (dni.length < 7) { pintarInfoPaciente(pref, null, []); return; }
+
+  const local = padronLocal[dni];
+  if (local) {
+    if (local.nombre && !document.getElementById(pref + "-nombre").value) document.getElementById(pref + "-nombre").value = local.nombre;
+    if (local.edad && !document.getElementById(pref + "-edad").value) document.getElementById(pref + "-edad").value = local.edad;
+    if (local.sexo && !document.getElementById(pref + "-sexo").value) document.getElementById(pref + "-sexo").value = local.sexo;
+    if (local.telefono && !document.getElementById(pref + "-tel").value) document.getElementById(pref + "-tel").value = local.telefono;
+    pintarInfoPaciente(pref, local, local.historial);
+  }
+
+  if (!estaAutenticado()) return;
+  try {
+    const res = await fetch(CONFIG.WEB_APP_URL, {
+      method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "lookup_dni", email: AUTH.email, token: AUTH.token, region: CONFIG.REGION, dni })
+    });
+    const json = await res.json();
+    if (json.ok && json.found) {
+      const p = json.paciente || local || { dni };
+      if (p.nombre) document.getElementById(pref + "-nombre").value = p.nombre;
+      if (p.edad) document.getElementById(pref + "-edad").value = p.edad;
+      if (p.sexo) document.getElementById(pref + "-sexo").value = p.sexo;
+      if (p.telefono) document.getElementById(pref + "-tel").value = p.telefono;
+      padronLocal[dni] = { ...p, historial: json.historial || [] };
+      localStorage.setItem(LS_PADRON, JSON.stringify(padronLocal));
+      pintarInfoPaciente(pref, p, json.historial || []);
+    }
+  } catch (err) {}
+}
 
 function aplicarColores() {
   document.documentElement.style.setProperty("--primary", COLORES.primary || DEFAULT_COLORES.primary);
@@ -444,182 +506,94 @@ function aplicarColores() {
   document.getElementById("cfg-primary").value = COLORES.primary;
   document.getElementById("cfg-accent").value = COLORES.accent;
 }
-
 function aplicarColoresDesdeInputs() {
-  COLORES = {
-    modo: document.getElementById("cfg-modo").value,
-    primary: document.getElementById("cfg-primary").value,
-    accent: document.getElementById("cfg-accent").value
-  };
+  COLORES = { modo: document.getElementById("cfg-modo").value, primary: document.getElementById("cfg-primary").value, accent: document.getElementById("cfg-accent").value };
   localStorage.setItem("posta_colores", JSON.stringify(COLORES));
-  aplicarColores();
-  renderPanelResumen();
-  drawChartHta();
+  aplicarColores(); renderPanelResumen(); drawChartHta();
 }
-
-function resetColores() {
-  COLORES = { ...DEFAULT_COLORES };
-  localStorage.removeItem("posta_colores");
-  aplicarColores();
-  renderPanelResumen();
-  drawChartHta();
-}
-
+function resetColores() { COLORES = { ...DEFAULT_COLORES }; localStorage.removeItem("posta_colores"); aplicarColores(); renderPanelResumen(); drawChartHta(); }
 function obtenerCapsInfo() {
   if (capsSelect.value === "otro") return { nombre: capsCustom.value.trim() || "Otro CAPS", direccion: "Manual" };
   if (!capsSelect.value) return { nombre: "", direccion: "" };
   return { nombre: capsSelect.value, direccion: CATALOGO_CAPS[capsSelect.value] || CONFIG.REGION };
 }
-
 function actualizarBadges() {
-  const userBadge = document.getElementById("user-badge");
-  const ctxBadge = document.getElementById("context-badge");
+  const userBadge = document.getElementById("user-badge"), ctxBadge = document.getElementById("context-badge");
   if (!estaAutenticado()) { userBadge.style.display = "none"; ctxBadge.style.display = "none"; return; }
-  userBadge.style.display = "inline-flex";
-  userBadge.textContent = `Operador: ${AUTH.nombre || AUTH.email}`;
-  if (CONFIG.CAPS) { ctxBadge.style.display = "inline-flex"; ctxBadge.textContent = `${CONFIG.REGION} · ${CONFIG.CAPS}`; }
-  else { ctxBadge.style.display = "none"; }
+  userBadge.style.display = "inline-flex"; userBadge.textContent = `Operador: ${AUTH.nombre || AUTH.email}`;
+  if (CONFIG.CAPS) { ctxBadge.style.display = "inline-flex"; ctxBadge.textContent = `${CONFIG.REGION} · ${CONFIG.CAPS}`; } else ctxBadge.style.display = "none";
 }
-
 function irAPantalla(tab) {
   const privadas = ["inicio", "hta", "db", "resumen"];
   if (privadas.includes(tab) && !estaAutenticado()) tab = "login";
   document.querySelectorAll("nav.tabs button[data-tab]").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
   document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === "panel-" + tab));
   if (tab === "hta") drawChartHta();
-  if (tab === "resumen") {
-    renderPanelResumen();
-    if (estaAutenticado() && !htaCentral.length && !dbCentral.length) cargarDatosCentrales();
-  }
+  if (tab === "resumen") { renderPanelResumen(); if (estaAutenticado() && !htaCentral.length && !dbCentral.length) cargarDatosCentrales(); }
 }
-
-document.querySelectorAll("nav.tabs button[data-tab]").forEach(btn => {
-  btn.addEventListener("click", () => irAPantalla(btn.dataset.tab));
-});
-
-function setStatus(state, msg) {
-  document.getElementById("status-badge").className = "status-badge " + state;
-  document.getElementById("status-text").textContent = msg;
-}
-
+document.querySelectorAll("nav.tabs button[data-tab]").forEach(btn => btn.addEventListener("click", () => irAPantalla(btn.dataset.tab)));
+function setStatus(state, msg) { document.getElementById("status-badge").className = "status-badge " + state; document.getElementById("status-text").textContent = msg; }
 function aplicarEstadoSesion() {
   const ok = estaAutenticado();
   document.getElementById("main-tabs").classList.toggle("show", ok);
   actualizarBadges();
   if (!ok) { setStatus("local", "Sesión requerida"); irAPantalla("login"); }
   else {
-    setStatus("cloud", "Conectado");
-    regionInput.value = CONFIG.REGION;
-    document.getElementById("alert-email").value = CONFIG.ALERT_EMAIL;
-    document.getElementById("alert-tel").value = CONFIG.ALERT_TEL;
-    document.getElementById("alert-scope").value = CONFIG.ALERT_SCOPE;
+    setStatus("cloud", "Conectado"); regionInput.value = CONFIG.REGION;
+    document.getElementById("alert-email").value = CONFIG.ALERT_EMAIL; document.getElementById("alert-tel").value = CONFIG.ALERT_TEL;
     if (CONFIG.CAPS && Object.prototype.hasOwnProperty.call(CATALOGO_CAPS, CONFIG.CAPS)) capsSelect.value = CONFIG.CAPS;
     else if (CONFIG.CAPS) { capsSelect.value = "otro"; capsCustom.style.display = "block"; capsCustom.value = CONFIG.CAPS; }
     irAPantalla("inicio");
   }
 }
-
 async function iniciarSesion() {
-  const email = document.getElementById("login-email").value.trim();
-  const password = document.getElementById("login-clave").value;
-  const msg = document.getElementById("login-msg");
+  const email = document.getElementById("login-email").value.trim(), password = document.getElementById("login-clave").value, msg = document.getElementById("login-msg");
   if (!email || !password) { msg.textContent = "Completá correo y contraseña."; return; }
   msg.textContent = "Verificando...";
   try {
-    const res = await fetch(CONFIG.WEB_APP_URL, {
-      method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ action: "login", email, password, region: CONFIG.REGION })
-    });
+    const res = await fetch(CONFIG.WEB_APP_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "login", email, password, region: CONFIG.REGION }) });
     const json = await res.json();
     if (!json.ok) { msg.textContent = json.error || "Credenciales inválidas."; return; }
-    AUTH = { email: json.email, nombre: json.nombre, token: json.token };
-    sessionStorage.setItem("posta_auth", JSON.stringify(AUTH));
-    document.getElementById("login-clave").value = "";
-    msg.textContent = "";
-    aplicarEstadoSesion();
+    AUTH = { email: json.email, nombre: json.nombre, token: json.token }; sessionStorage.setItem("posta_auth", JSON.stringify(AUTH));
+    document.getElementById("login-clave").value = ""; msg.textContent = ""; aplicarEstadoSesion();
     if (pendingQueue.length) sincronizarPendientes();
   } catch (err) { msg.textContent = "Error de conexión."; }
 }
-
 async function crearUsuario() {
-  const nombre = document.getElementById("reg-nombre").value.trim();
-  const email = document.getElementById("reg-email").value.trim();
-  const password = document.getElementById("reg-clave").value;
-  const password2 = document.getElementById("reg-clave2").value;
-  const msg = document.getElementById("reg-msg");
+  const nombre = document.getElementById("reg-nombre").value.trim(), email = document.getElementById("reg-email").value.trim(), password = document.getElementById("reg-clave").value, password2 = document.getElementById("reg-clave2").value, msg = document.getElementById("reg-msg");
   if (!nombre || !email) { msg.textContent = "Completá nombre y correo."; return; }
   if (password.length < 6) { msg.textContent = "La contraseña debe tener al menos 6 caracteres."; return; }
   if (password !== password2) { msg.textContent = "Las contraseñas no coinciden."; return; }
   msg.textContent = "Creando usuario...";
   try {
-    const res = await fetch(CONFIG.WEB_APP_URL, {
-      method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ action: "register", nombre, email, password, region: CONFIG.REGION })
-    });
+    const res = await fetch(CONFIG.WEB_APP_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "register", nombre, email, password, region: CONFIG.REGION }) });
     const json = await res.json();
     if (!json.ok) { msg.textContent = json.error || "No se pudo crear el usuario."; return; }
-    AUTH = { email: json.email, nombre: json.nombre, token: json.token };
-    sessionStorage.setItem("posta_auth", JSON.stringify(AUTH));
-    document.getElementById("reg-clave").value = "";
-    document.getElementById("reg-clave2").value = "";
-    msg.textContent = "";
-    aplicarEstadoSesion();
+    AUTH = { email: json.email, nombre: json.nombre, token: json.token }; sessionStorage.setItem("posta_auth", JSON.stringify(AUTH));
+    document.getElementById("reg-clave").value = ""; document.getElementById("reg-clave2").value = ""; msg.textContent = ""; aplicarEstadoSesion();
   } catch (err) { msg.textContent = "Error de conexión."; }
 }
-
 function confirmarContexto() {
-  const msg = document.getElementById("ctx-msg");
-  const region = regionInput.value.trim() || "Hurlingham";
-  const info = obtenerCapsInfo();
+  const msg = document.getElementById("ctx-msg"), region = regionInput.value.trim() || "Hurlingham", info = obtenerCapsInfo();
   if (!info.nombre) { msg.textContent = "Seleccioná un CAPS antes de continuar."; return; }
-  CONFIG.REGION = region; CONFIG.CAPS = info.nombre;
-  sessionStorage.setItem("posta_region", CONFIG.REGION);
-  sessionStorage.setItem("posta_caps", CONFIG.CAPS);
-  actualizarBadges();
-  msg.textContent = "";
-  irAPantalla("hta");
+  CONFIG.REGION = region; CONFIG.CAPS = info.nombre; sessionStorage.setItem("posta_region", CONFIG.REGION); sessionStorage.setItem("posta_caps", CONFIG.CAPS);
+  actualizarBadges(); msg.textContent = ""; irAPantalla("hta");
 }
-
 async function guardarConfigAlertas() {
-  const msg = document.getElementById("alert-cfg-msg");
-  const emailAlerta = document.getElementById("alert-email").value.trim();
-  const telefonoAlerta = document.getElementById("alert-tel").value.trim();
-  const scope = document.getElementById("alert-scope").value;
-  const info = obtenerCapsInfo();
-  const capsTarget = scope === "General" ? "General" : (info.nombre || CONFIG.CAPS || "General");
-
-  CONFIG.ALERT_EMAIL = emailAlerta;
-  CONFIG.ALERT_TEL = telefonoAlerta;
-  CONFIG.ALERT_SCOPE = scope;
-  localStorage.setItem("posta_alert_email", emailAlerta);
-  localStorage.setItem("posta_alert_tel", telefonoAlerta);
-  localStorage.setItem("posta_alert_scope", scope);
-
+  const msg = document.getElementById("alert-cfg-msg"), emailAlerta = document.getElementById("alert-email").value.trim(), telefonoAlerta = document.getElementById("alert-tel").value.trim();
+  const info = obtenerCapsInfo(), capsTarget = info.nombre || CONFIG.CAPS || "General";
+  CONFIG.ALERT_EMAIL = emailAlerta; CONFIG.ALERT_TEL = telefonoAlerta;
+  localStorage.setItem("posta_alert_email", emailAlerta); localStorage.setItem("posta_alert_tel", telefonoAlerta);
   if (!estaAutenticado()) { msg.textContent = "Guardado local."; return; }
-  msg.textContent = "Guardando en planilla central...";
+  msg.textContent = "Guardando destinatario de alertas...";
   try {
-    const res = await fetch(CONFIG.WEB_APP_URL, {
-      method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({
-        action: "save_alerts", email: AUTH.email, token: AUTH.token,
-        region: regionInput.value.trim() || CONFIG.REGION, caps: capsTarget,
-        emailAlerta, telefonoAlerta
-      })
-    });
+    const res = await fetch(CONFIG.WEB_APP_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "save_alerts", email: AUTH.email, token: AUTH.token, region: regionInput.value.trim() || CONFIG.REGION, caps: capsTarget, emailAlerta, telefonoAlerta }) });
     const json = await res.json();
-    msg.textContent = json.ok ? `Alertas guardadas para ${capsTarget}.` : (json.error || "No se pudo guardar.");
+    msg.textContent = json.ok ? "Destinatario de alertas guardado." : (json.error || "No se pudo guardar.");
   } catch (err) { msg.textContent = "Guardado local (sin red)."; }
 }
-
-function cerrarSesion() {
-  AUTH = null; htaSession = []; dbSession = []; htaCentral = []; dbCentral = [];
-  sessionStorage.removeItem("posta_auth"); sessionStorage.removeItem("posta_caps");
-  CONFIG.CAPS = ""; renderizarTodo(); aplicarEstadoSesion();
-}
-
-capsSelect.addEventListener("change", () => {
-  capsCustom.style.display = capsSelect.value === "otro" ? "block" : "none";
-});
+function cerrarSesion() { AUTH = null; htaSession = []; dbSession = []; htaCentral = []; dbCentral = []; sessionStorage.removeItem("posta_auth"); sessionStorage.removeItem("posta_caps"); CONFIG.CAPS = ""; renderizarTodo(); aplicarEstadoSesion(); }
+capsSelect.addEventListener("change", () => { capsCustom.style.display = capsSelect.value === "otro" ? "block" : "none"; });
 
 function calcularIMC(pesoRaw, tallaRaw) {
   const peso = Number(pesoRaw); let talla = Number(tallaRaw);
@@ -628,44 +602,75 @@ function calcularIMC(pesoRaw, tallaRaw) {
   if (talla < 0.5 || talla > 2.5) return null;
   return { imc: +(peso / (talla * talla)).toFixed(1), tallaNormalizada: +talla.toFixed(2) };
 }
-
 function encolarPendiente(tipo, payload) {
-  const key = `${tipo}:${payload.dni}:${String(payload.fecha || "").slice(0, 10)}`;
-  if (!pendingQueue.some(i => i.payload && `${i.tipo}:${i.payload.dni}:${String(i.payload.fecha || "").slice(0, 10)}` === key)) {
+  const key = `${tipo}:${payload.dni}:${String(payload.fecha || "").slice(0, 16)}`;
+  if (!pendingQueue.some(i => i.payload && `${i.tipo}:${i.payload.dni}:${String(i.payload.fecha || "").slice(0, 16)}` === key)) {
     pendingQueue.push({ tipo, payload, auth: { email: AUTH.email, token: AUTH.token }, region: CONFIG.REGION });
     localStorage.setItem(LS_PENDING, JSON.stringify(pendingQueue));
   }
 }
-
 async function postearPayload(tipo, payload, authOverride, regionOverride) {
   const creds = authOverride || AUTH;
   if (!creds || !creds.token) throw new Error("Sesión requerida.");
-  const res = await fetch(CONFIG.WEB_APP_URL, {
-    method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: JSON.stringify({ email: creds.email, token: creds.token, region: regionOverride || CONFIG.REGION, tipo, payload })
-  });
+  const res = await fetch(CONFIG.WEB_APP_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ email: creds.email, token: creds.token, region: regionOverride || CONFIG.REGION, tipo, payload }) });
   const json = await res.json();
   if (!json.ok) throw new Error(json.error || "Respuesta no válida");
   return json;
 }
-
 function buildWhatsAppAlertLink(tipo, payload) {
   const digits = String(CONFIG.ALERT_TEL || "").replace(/\D/g, "");
   if (!digits) return "";
-  const detalle = tipo === "hta"
-    ? `PA ${payload.sistolica}/${payload.diastolica} mmHg (${payload.clasificacion})`
-    : `FINDRISC ${payload.puntaje} pts (${payload.riesgo})`;
+  const detalle = tipo === "hta" ? `PA ${payload.sistolica}/${payload.diastolica} mmHg (${payload.clasificacion})` : `FINDRISC ${payload.puntaje} pts (${payload.riesgo})`;
   const txt = `Alerta Posta (${CONFIG.REGION} - ${payload.caps}): ${payload.nombre} (DNI ${payload.dni}), ${payload.edad}a, ${detalle}. Tel: ${payload.telefono || "s/d"}. Gestionar turno.`;
   return `https://wa.me/${digits}?text=${encodeURIComponent(txt)}`;
 }
+function evaluarAlertaHtaInputs() {
+  const sys = Number(document.getElementById("hta-sis").value);
+  const dia = Number(document.getElementById("hta-dia").value);
+  const box = document.getElementById("hta-live-alert");
+  if (!box) return;
+  let msg = "";
+  if (sys >= 180 || dia >= 120) msg = `⚠️ CRISIS HIPERTENSIVA (${sys || "—"}/${dia || "—"} mmHg) — Requiere derivación inmediata.`;
+  else if (sys >= 140 || dia >= 90) msg = `⚠️ HTA GRADO 2 (${sys || "—"}/${dia || "—"} mmHg) — Parámetro en alerta clínica.`;
+  else if ((sys > 0 && sys < 90) || (dia > 0 && dia < 60)) msg = `⚠️ HIPOTENSIÓN (${sys || "—"}/${dia || "—"} mmHg) — Controlar estado general.`;
+  box.textContent = msg;
+  box.classList.toggle("show", Boolean(msg));
+}
+function abrirModalAlerta(tipo, payload, jsonResp) {
+  const backdrop = document.getElementById("alert-modal-backdrop");
+  const title = document.getElementById("alert-modal-title");
+  const body = document.getElementById("alert-modal-body");
+  const waBtn = document.getElementById("alert-modal-wa");
+  const detalle = tipo === "hta"
+    ? `PA: <strong>${payload.sistolica}/${payload.diastolica} mmHg</strong> (${payload.clasificacion})`
+    : `FINDRISC: <strong>${payload.puntaje} pts</strong> (${payload.riesgo})`;
+  const mailEstado = jsonResp && jsonResp.alertSent
+    ? `Mail enviado a ${CONFIG.ALERT_EMAIL || "destinatario"}`
+    : ((jsonResp && jsonResp.alertError) || "Revisar envío de mail / WhatsApp");
 
+  title.textContent = tipo === "hta" ? `Alerta de presión arterial — ${payload.clasificacion}` : `Alerta FINDRISC — Riesgo ${payload.riesgo}`;
+  body.innerHTML = `
+    <div><strong>Paciente:</strong> ${payload.nombre || "—"} · <strong>DNI:</strong> ${payload.dni}</div>
+    <div><strong>Ubicación:</strong> ${CONFIG.REGION} · ${payload.caps}</div>
+    <div><strong>Parámetro:</strong> ${detalle}</div>
+    <div><strong>Teléfono paciente:</strong> ${payload.telefono || "Sin dato"}</div>
+    <div style="margin-top:6px;font-size:.84rem;"><strong>Notificación:</strong> ${mailEstado}</div>
+  `;
+  const wa = buildWhatsAppAlertLink(tipo, payload);
+  if (wa) { waBtn.href = wa; waBtn.style.display = "inline-block"; }
+  else { waBtn.style.display = "none"; }
+  backdrop.classList.add("show");
+}
+function cerrarModalAlerta() {
+  document.getElementById("alert-modal-backdrop").classList.remove("show");
+}
 async function enviarDatos(tipo, payload) {
   const resBox = document.getElementById(tipo + "-result");
   if (!estaAutenticado()) { aplicarEstadoSesion(); return; }
   if (!CONFIG.CAPS) { resBox.className = "result show danger"; resBox.innerHTML = "Volvé a 'Inicio / CAPS' y seleccioná el CAPS."; return; }
   payload.caps = CONFIG.CAPS; payload.capsDireccion = obtenerCapsInfo().direccion;
-  if (tipo === "hta") { htaSession.push(payload); htaCentral.push(payload); }
-  else { dbSession.push(payload); dbCentral.push(payload); }
+  guardarEnPadronLocal(payload, tipo === "hta" ? "HTA" : "Diabetes");
+  if (tipo === "hta") { htaSession.push(payload); htaCentral.push(payload); } else { dbSession.push(payload); dbCentral.push(payload); }
 
   setStatus("saving", "Guardando...");
   try {
@@ -674,64 +679,43 @@ async function enviarDatos(tipo, payload) {
     let extra = "";
     if (payload.alerta === "Sí") {
       const wa = buildWhatsAppAlertLink(tipo, payload);
-      extra = `<br><small>${json.alertSent ? "Mail de alerta enviado a " + CONFIG.ALERT_EMAIL : "Caso en alerta clínica."}</small>`;
+      extra = `<br><small>${json.alertSent ? "Mail de alerta enviado a " + CONFIG.ALERT_EMAIL : (json.alertError || "Caso en alerta clínica.")}</small>`;
       if (wa) extra += `<br><a class="wa-btn" target="_blank" rel="noopener" href="${wa}">Avisar por WhatsApp para turno</a>`;
+      abrirModalAlerta(tipo, payload, json);
     }
     resBox.className = payload.alerta === "Sí" ? "result show danger" : "result show ok";
     resBox.innerHTML = `Guardado DNI ${payload.dni} (${CONFIG.REGION} · ${CONFIG.CAPS}).${extra}`;
   } catch (err) {
-    encolarPendiente(tipo, payload);
-    setStatus("local", "Pendiente");
-    resBox.className = "result show danger";
-    resBox.innerHTML = "Sin red: quedó en cola pendiente.";
+    encolarPendiente(tipo, payload); setStatus("local", "Pendiente");
+    if (payload.alerta === "Sí") abrirModalAlerta(tipo, payload, { alertSent: false, alertError: "Sin red: quedó en cola pendiente." });
+    resBox.className = "result show danger"; resBox.innerHTML = "Sin red: quedó en cola pendiente.";
   }
 }
-
 async function cargarDatosCentrales() {
   const msg = document.getElementById("resumen-source-msg");
   if (!estaAutenticado()) return;
   msg.textContent = "Consultando planilla central...";
   try {
-    const res = await fetch(CONFIG.WEB_APP_URL, {
-      method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ action: "list", email: AUTH.email, token: AUTH.token, region: CONFIG.REGION })
-    });
+    const res = await fetch(CONFIG.WEB_APP_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "list", email: AUTH.email, token: AUTH.token, region: CONFIG.REGION }) });
     const json = await res.json();
     if (!json.ok) throw new Error(json.error || "No se pudo consultar");
-    htaCentral = Array.isArray(json.hta) ? json.hta : [];
-    dbCentral = Array.isArray(json.db) ? json.db : [];
+    htaCentral = Array.isArray(json.hta) ? json.hta : []; dbCentral = Array.isArray(json.db) ? json.db : [];
     msg.textContent = `Fuente: Planilla central (${CONFIG.REGION}) · ${htaCentral.length + dbCentral.length} registros.`;
     poblarFiltrosResumen(); renderPanelResumen();
-  } catch (err) {
-    msg.textContent = "Mostrando datos de la sesión actual.";
-    poblarFiltrosResumen(); renderPanelResumen();
-  }
+  } catch (err) { msg.textContent = "Mostrando datos de la sesión actual."; poblarFiltrosResumen(); renderPanelResumen(); }
 }
-
-function getDatasetBase() {
-  const usarCentral = (htaCentral.length + dbCentral.length) > 0;
-  return { hta: usarCentral ? htaCentral : htaSession, db: usarCentral ? dbCentral : dbSession };
-}
-
+function getDatasetBase() { const usarCentral = (htaCentral.length + dbCentral.length) > 0; return { hta: usarCentral ? htaCentral : htaSession, db: usarCentral ? dbCentral : dbSession }; }
 function poblarFiltrosResumen() {
-  const base = getDatasetBase();
-  const todos = [...base.hta, ...base.db];
-  const capsSet = new Set(Object.keys(CATALOGO_CAPS));
+  const base = getDatasetBase(), todos = [...base.hta, ...base.db], capsSet = new Set(Object.keys(CATALOGO_CAPS));
   todos.forEach(r => { if (r.caps) capsSet.add(r.caps); });
-  const selCaps = document.getElementById("filtro-caps");
-  const prevCaps = selCaps.value || "__ALL__";
-  selCaps.innerHTML = `<option value="__ALL__">General (${CONFIG.REGION} — todos los CAPS)</option>` +
-    Array.from(capsSet).sort().map(c => `<option value="${c}">${c}</option>`).join("");
+  const selCaps = document.getElementById("filtro-caps"), prevCaps = selCaps.value || "__ALL__";
+  selCaps.innerHTML = `<option value="__ALL__">General (${CONFIG.REGION} — todos los CAPS)</option>` + Array.from(capsSet).sort().map(c => `<option value="${c}">${c}</option>`).join("");
   selCaps.value = Array.from(selCaps.options).some(o => o.value === prevCaps) ? prevCaps : "__ALL__";
-
-  const anios = new Set();
-  todos.forEach(r => { const d = new Date(r.fecha); if (!isNaN(d)) anios.add(String(d.getFullYear())); });
-  const selAnio = document.getElementById("filtro-anio");
-  const prevAnio = selAnio.value || "__ALL__";
+  const anios = new Set(); todos.forEach(r => { const d = new Date(r.fecha); if (!isNaN(d)) anios.add(String(d.getFullYear())); });
+  const selAnio = document.getElementById("filtro-anio"), prevAnio = selAnio.value || "__ALL__";
   selAnio.innerHTML = `<option value="__ALL__">Todos</option>` + Array.from(anios).sort().map(a => `<option value="${a}">${a}</option>`).join("");
   selAnio.value = Array.from(selAnio.options).some(o => o.value === prevAnio) ? prevAnio : "__ALL__";
 }
-
 function filtrarRegistros(arr, capsFiltro, anioFiltro, mesFiltro) {
   return arr.filter(r => {
     if (capsFiltro !== "__ALL__" && String(r.caps || "") !== capsFiltro) return false;
@@ -741,124 +725,52 @@ function filtrarRegistros(arr, capsFiltro, anioFiltro, mesFiltro) {
     return true;
   });
 }
-
-function rangoEtario(edad) {
-  const e = Number(edad);
-  if (!Number.isFinite(e) || e <= 0) return "Sin dato";
-  if (e < 18) return "0–17"; if (e < 30) return "18–29"; if (e < 45) return "30–44"; if (e < 60) return "45–59";
-  return "60+";
-}
-
+function rangoEtario(edad) { const e = Number(edad); if (!Number.isFinite(e) || e <= 0) return "Sin dato"; if (e < 18) return "0–17"; if (e < 30) return "18–29"; if (e < 45) return "30–44"; if (e < 60) return "45–59"; return "60+"; }
 function renderPanelResumen() {
-  const base = getDatasetBase();
-  const capsFiltro = document.getElementById("filtro-caps").value || "__ALL__";
-  const anioFiltro = document.getElementById("filtro-anio").value || "__ALL__";
-  const mesFiltro = document.getElementById("filtro-mes").value || "__ALL__";
-
-  const htaF = filtrarRegistros(base.hta, capsFiltro, anioFiltro, mesFiltro);
-  const dbF  = filtrarRegistros(base.db,  capsFiltro, anioFiltro, mesFiltro);
-  const allF = [...htaF, ...dbF];
-
-  document.getElementById("kpi-hta").textContent = htaF.length;
-  document.getElementById("kpi-db").textContent = dbF.length;
+  const base = getDatasetBase(), capsFiltro = document.getElementById("filtro-caps").value || "__ALL__", anioFiltro = document.getElementById("filtro-anio").value || "__ALL__", mesFiltro = document.getElementById("filtro-mes").value || "__ALL__";
+  const htaF = filtrarRegistros(base.hta, capsFiltro, anioFiltro, mesFiltro), dbF = filtrarRegistros(base.db, capsFiltro, anioFiltro, mesFiltro), allF = [...htaF, ...dbF];
+  document.getElementById("kpi-hta").textContent = htaF.length; document.getElementById("kpi-db").textContent = dbF.length;
   document.getElementById("kpi-alertas").textContent = allF.filter(r => r.alerta === "Sí").length;
   const edades = allF.map(r => Number(r.edad)).filter(n => Number.isFinite(n) && n > 0);
   document.getElementById("kpi-edad").textContent = edades.length ? (edades.reduce((a, b) => a + b, 0) / edades.length).toFixed(1) : "—";
-
-  const htaPorAnioMes = filtrarRegistros(base.hta, "__ALL__", anioFiltro, mesFiltro);
-  const dbPorAnioMes  = filtrarRegistros(base.db,  "__ALL__", anioFiltro, mesFiltro);
-  document.getElementById("titulo-chart-caps").textContent = capsFiltro !== "__ALL__"
-    ? `Cobertura — ${capsFiltro} (HTA vs. Diabetes)` : "Cobertura por CAPS (HTA vs. Diabetes)";
+  const htaPorAnioMes = filtrarRegistros(base.hta, "__ALL__", anioFiltro, mesFiltro), dbPorAnioMes = filtrarRegistros(base.db, "__ALL__", anioFiltro, mesFiltro);
+  document.getElementById("titulo-chart-caps").textContent = capsFiltro !== "__ALL__" ? `Cobertura — ${capsFiltro} (HTA vs. Diabetes)` : "Cobertura por CAPS (HTA vs. Diabetes)";
   const capsKeys = capsFiltro !== "__ALL__" ? [capsFiltro] : Array.from(new Set([...htaPorAnioMes, ...dbPorAnioMes].map(r => r.caps || "Sin CAPS"))).sort();
-
   if (chartCaps) chartCaps.destroy();
-  chartCaps = new Chart(document.getElementById("chart-caps"), {
-    type: "bar",
-    data: {
-      labels: capsKeys.length ? capsKeys : [capsFiltro !== "__ALL__" ? capsFiltro : "Sin registros"],
-      datasets: [
-        { label: "HTA", data: capsKeys.map(k => htaPorAnioMes.filter(r => (r.caps || "Sin CAPS") === k).length), backgroundColor: COLORES.primary || "#1e293b" },
-        { label: "Diabetes", data: capsKeys.map(k => dbPorAnioMes.filter(r => (r.caps || "Sin CAPS") === k).length), backgroundColor: COLORES.accent || "#0f766e" }
-      ]
-    },
-    options: { responsive: true, maintainAspectRatio: false }
-  });
-
+  chartCaps = new Chart(document.getElementById("chart-caps"), { type: "bar", data: { labels: capsKeys.length ? capsKeys : [capsFiltro !== "__ALL__" ? capsFiltro : "Sin registros"], datasets: [{ label: "HTA", data: capsKeys.map(k => htaPorAnioMes.filter(r => (r.caps || "Sin CAPS") === k).length), backgroundColor: COLORES.primary || "#1e293b" }, { label: "Diabetes", data: capsKeys.map(k => dbPorAnioMes.filter(r => (r.caps || "Sin CAPS") === k).length), backgroundColor: COLORES.accent || "#0f766e" }] }, options: { responsive: true, maintainAspectRatio: false } });
   const rangos = ["0–17", "18–29", "30–44", "45–59", "60+", "Sin dato"];
   if (chartEdad) chartEdad.destroy();
-  chartEdad = new Chart(document.getElementById("chart-edad"), {
-    type: "bar",
-    data: { labels: rangos, datasets: [{ label: "Personas", data: rangos.map(rg => allF.filter(r => rangoEtario(r.edad) === rg).length), backgroundColor: COLORES.accent || "#0f766e" }] },
-    options: { responsive: true, maintainAspectRatio: false }
-  });
-
+  chartEdad = new Chart(document.getElementById("chart-edad"), { type: "bar", data: { labels: rangos, datasets: [{ label: "Personas", data: rangos.map(rg => allF.filter(r => rangoEtario(r.edad) === rg).length), backgroundColor: COLORES.accent || "#0f766e" }] }, options: { responsive: true, maintainAspectRatio: false } });
   if (chartSexo) chartSexo.destroy();
-  chartSexo = new Chart(document.getElementById("chart-sexo"), {
-    type: "doughnut",
-    data: { labels: ["Femenino", "Masculino", "Otro"], datasets: [{ data: ["F","M","X"].map(s => allF.filter(r => r.sexo === s).length), backgroundColor: [COLORES.accent || "#0f766e", COLORES.primary || "#1e293b", "#64748b"] }] },
-    options: { responsive: true, maintainAspectRatio: false }
-  });
-
+  chartSexo = new Chart(document.getElementById("chart-sexo"), { type: "doughnut", data: { labels: ["Femenino", "Masculino", "Otro"], datasets: [{ data: ["F","M","X"].map(s => allF.filter(r => r.sexo === s).length), backgroundColor: [COLORES.accent || "#0f766e", COLORES.primary || "#1e293b", "#64748b"] }] }, options: { responsive: true, maintainAspectRatio: false } });
   const meses = ["01","02","03","04","05","06","07","08","09","10","11","12"];
   if (chartMes) chartMes.destroy();
-  chartMes = new Chart(document.getElementById("chart-mes"), {
-    type: "line",
-    data: {
-      labels: ["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"],
-      datasets: [{ label: "Controles", data: meses.map(m => allF.filter(r => { const d = new Date(r.fecha); return !isNaN(d) && String(d.getMonth() + 1).padStart(2, "0") === m; }).length), borderColor: COLORES.accent || "#0f766e", backgroundColor: "rgba(15,118,110,.15)", fill: true, tension: 0.25 }]
-    },
-    options: { responsive: true, maintainAspectRatio: false }
-  });
-
+  chartMes = new Chart(document.getElementById("chart-mes"), { type: "line", data: { labels: ["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"], datasets: [{ label: "Controles", data: meses.map(m => allF.filter(r => { const d = new Date(r.fecha); return !isNaN(d) && String(d.getMonth() + 1).padStart(2, "0") === m; }).length), borderColor: COLORES.accent || "#0f766e", backgroundColor: "rgba(15,118,110,.15)", fill: true, tension: 0.25 }] }, options: { responsive: true, maintainAspectRatio: false } });
   const rowsCaps = capsKeys.length ? capsKeys : (capsFiltro !== "__ALL__" ? [capsFiltro] : []);
   document.getElementById("tabla-balance-body").innerHTML = rowsCaps.map(c => {
-    const hC = htaPorAnioMes.filter(r => (r.caps || "Sin CAPS") === c);
-    const dC = dbPorAnioMes.filter(r => (r.caps || "Sin CAPS") === c);
-    const allC = [...hC, ...dC];
-    const edC = allC.map(r => Number(r.edad)).filter(n => Number.isFinite(n) && n > 0);
+    const hC = htaPorAnioMes.filter(r => (r.caps || "Sin CAPS") === c), dC = dbPorAnioMes.filter(r => (r.caps || "Sin CAPS") === c), allC = [...hC, ...dC], edC = allC.map(r => Number(r.edad)).filter(n => Number.isFinite(n) && n > 0);
     return `<tr><td>${c}</td><td>${hC.length}</td><td>${dC.length}</td><td>${allC.filter(r => r.alerta === "Sí").length}</td><td>${edC.length ? (edC.reduce((a,b)=>a+b,0)/edC.length).toFixed(1) : "—"}</td></tr>`;
   }).join("") || `<tr><td colspan="5">Sin registros para el filtro seleccionado.</td></tr>`;
-
-  const alcanceTexto = capsFiltro === "__ALL__" ? `General (${CONFIG.REGION})` : `CAPS - ${capsFiltro}`;
-  const periodoTexto = `${anioFiltro === "__ALL__" ? "Todos los años" : anioFiltro} · ${mesFiltro === "__ALL__" ? "Todos los meses" : "Mes " + mesFiltro}`;
+  const alcanceTexto = capsFiltro === "__ALL__" ? `General (${CONFIG.REGION})` : `CAPS - ${capsFiltro}`, periodoTexto = `${anioFiltro === "__ALL__" ? "Todos los años" : anioFiltro} · ${mesFiltro === "__ALL__" ? "Todos los meses" : "Mes " + mesFiltro}`;
   document.getElementById("print-meta").textContent = `${alcanceTexto} · ${periodoTexto} · Emitido: ${new Date().toLocaleString("es-AR")} · Operador: ${AUTH ? (AUTH.nombre || AUTH.email) : "—"}`;
 }
-
 function imprimirBalance() { renderPanelResumen(); window.print(); }
-
 function exportarBalanceCSV() {
-  const base = getDatasetBase();
-  const capsFiltro = document.getElementById("filtro-caps").value || "__ALL__";
-  const anioFiltro = document.getElementById("filtro-anio").value || "__ALL__";
-  const mesFiltro = document.getElementById("filtro-mes").value || "__ALL__";
-  const rows = [
-    ...filtrarRegistros(base.hta, capsFiltro, anioFiltro, mesFiltro).map(r => ({ ...r, tipo: "HTA" })),
-    ...filtrarRegistros(base.db,  capsFiltro, anioFiltro, mesFiltro).map(r => ({ ...r, tipo: "Diabetes" }))
-  ];
-  const headers = ["Tipo", "DNI", "Fecha", "CAPS", "Edad", "Sexo", "Clasificacion_o_Riesgo", "Alerta", "Operador"];
-  const esc = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const base = getDatasetBase(), capsFiltro = document.getElementById("filtro-caps").value || "__ALL__", anioFiltro = document.getElementById("filtro-anio").value || "__ALL__", mesFiltro = document.getElementById("filtro-mes").value || "__ALL__";
+  const rows = [...filtrarRegistros(base.hta, capsFiltro, anioFiltro, mesFiltro).map(r => ({ ...r, tipo: "HTA" })), ...filtrarRegistros(base.db, capsFiltro, anioFiltro, mesFiltro).map(r => ({ ...r, tipo: "Diabetes" }))];
+  const headers = ["Tipo", "DNI", "Fecha", "CAPS", "Edad", "Sexo", "Clasificacion_o_Riesgo", "Alerta", "Operador"], esc = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
   const lines = [headers.map(esc).join(";"), ...rows.map(r => [r.tipo, r.dni || "", r.fecha, r.caps, r.edad, r.sexo, r.tipo === "HTA" ? r.clasificacion : r.riesgo, r.alerta, r.usuarioNombre || r.usuarioEmail || ""].map(esc).join(";"))];
-  const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = `Balance_${CONFIG.REGION}_${capsFiltro === "__ALL__" ? "General" : capsFiltro.replace(/\s+/g, "_")}_${anioFiltro}_${mesFiltro}.csv`;
-  a.click(); URL.revokeObjectURL(a.href);
+  const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" }), a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = `Balance_${CONFIG.REGION}_${capsFiltro === "__ALL__" ? "General" : capsFiltro.replace(/\s+/g, "_")}_${anioFiltro}_${mesFiltro}.csv`; a.click(); URL.revokeObjectURL(a.href);
 }
-
 function importarBalanceCSV(event) {
-  const file = event.target.files && event.target.files[0];
-  if (!file) return;
+  const file = event.target.files && event.target.files[0]; if (!file) return;
   const reader = new FileReader();
   reader.onload = () => {
-    const lines = String(reader.result || "").replace(/^\uFEFF/, "").split(/\r?\n/).filter(l => l.trim());
-    if (lines.length < 2) return;
-    const sep = lines[0].includes(";") ? ";" : ",";
-    const cols = lines[0].split(sep).map(c => c.replace(/^"|"$/g, "").trim().toLowerCase());
-    const htaImp = [], dbImp = [];
+    const lines = String(reader.result || "").replace(/^\uFEFF/, "").split(/\r?\n/).filter(l => l.trim()); if (lines.length < 2) return;
+    const sep = lines[0].includes(";") ? ";" : ",", cols = lines[0].split(sep).map(c => c.replace(/^"|"$/g, "").trim().toLowerCase()), htaImp = [], dbImp = [];
     for (let i = 1; i < lines.length; i++) {
-      const vals = lines[i].split(sep).map(v => v.replace(/^"|"$/g, "").trim());
-      const get = n => vals[cols.indexOf(n)] || "";
-      const dni = normalizarDni(get("dni"));
+      const vals = lines[i].split(sep).map(v => v.replace(/^"|"$/g, "").trim()), get = n => vals[cols.indexOf(n)] || "", dni = normalizarDni(get("dni"));
       const rec = { dni, id: dni || ("imp-" + i), fecha: get("fecha") || new Date().toISOString(), caps: get("caps") || "Importado", edad: Number(get("edad")) || 0, sexo: get("sexo") || "X", clasificacion: get("clasificacion_o_riesgo"), riesgo: get("clasificacion_o_riesgo"), alerta: get("alerta") || "No", usuarioNombre: get("operador") || "CSV" };
       if ((get("tipo") || "hta").toLowerCase().includes("diab")) dbImp.push(rec); else htaImp.push(rec);
     }
@@ -868,100 +780,62 @@ function importarBalanceCSV(event) {
   };
   reader.readAsText(file, "utf-8");
 }
-
 async function sincronizarPendientes() {
   const msg = document.getElementById("sync-status-msg");
   if (!estaAutenticado() || !pendingQueue.length) { msg.textContent = "Sin registros pendientes."; return; }
   const restantes = [];
-  for (const item of pendingQueue) {
-    try { await postearPayload(item.tipo, item.payload, item.auth || AUTH, item.region || CONFIG.REGION); }
-    catch (err) { restantes.push(item); }
-  }
-  pendingQueue = restantes; localStorage.setItem(LS_PENDING, JSON.stringify(pendingQueue));
-  renderizarTodo();
+  for (const item of pendingQueue) { try { await postearPayload(item.tipo, item.payload, item.auth || AUTH, item.region || CONFIG.REGION); } catch (err) { restantes.push(item); } }
+  pendingQueue = restantes; localStorage.setItem(LS_PENDING, JSON.stringify(pendingQueue)); renderizarTodo();
   msg.textContent = pendingQueue.length ? `Quedan ${pendingQueue.length} pendiente(s).` : "Todos los pendientes sincronizados.";
 }
-
 function updateDates() {
   const fmt = new Date().toLocaleString('es-AR', { weekday:'long', day:'2-digit', month:'long', year:'numeric', hour:'2-digit', minute:'2-digit' });
-  document.getElementById("hta-fecha-preview").textContent = fmt;
-  document.getElementById("db-fecha-preview").textContent = fmt;
+  document.getElementById("hta-fecha-preview").textContent = fmt; document.getElementById("db-fecha-preview").textContent = fmt;
   document.getElementById("live-clock").textContent = new Date().toLocaleString('es-AR', { weekday:'short', hour:'2-digit', minute:'2-digit' });
 }
 
 document.getElementById("form-hta").addEventListener("submit", async e => {
   e.preventDefault();
-  const resBox = document.getElementById("hta-result");
-  const dni = normalizarDni(document.getElementById("hta-dni").value);
+  const resBox = document.getElementById("hta-result"), dni = normalizarDni(document.getElementById("hta-dni").value);
   if (dni.length < 7) { resBox.className = "result show danger"; resBox.innerHTML = "Ingresá un DNI válido (7 a 10 números)."; return; }
   const calc = calcularIMC(document.getElementById("hta-peso").value, document.getElementById("hta-talla").value);
   if (!calc) { resBox.className = "result show danger"; resBox.innerHTML = "Revisá peso y talla."; return; }
   const sys = +document.getElementById("hta-sis").value, dia = +document.getElementById("hta-dia").value;
   let clasif = "Normal";
-  if (sys >= 180 || dia >= 120) clasif = "Crisis";
-  else if (sys >= 140 || dia >= 90) clasif = "HTA Grado 2";
-  else if (sys >= 130 || dia >= 80) clasif = "HTA Grado 1";
-  else if (sys >= 120) clasif = "Elevada";
-  else if (sys < 90 || dia < 60) clasif = "Hipotensión";
-  const alerta = ["Crisis", "HTA Grado 2", "Hipotensión"].includes(clasif) ? "Sí" : "No";
-  await enviarDatos("hta", {
-    dni, id: dni, fecha: new Date().toISOString(),
-    nombre: document.getElementById("hta-nombre").value.trim(), edad: +document.getElementById("hta-edad").value,
-    sexo: document.getElementById("hta-sexo").value, peso: +document.getElementById("hta-peso").value,
-    talla: calc.tallaNormalizada, imc: calc.imc, sistolica: sys, diastolica: dia, clasificacion: clasif, alerta,
-    telefono: document.getElementById("hta-tel").value.trim()
-  });
-  e.target.reset(); renderizarTodo();
+  if (sys >= 180 || dia >= 120) clasif = "Crisis"; else if (sys >= 140 || dia >= 90) clasif = "HTA Grado 2"; else if (sys >= 130 || dia >= 80) clasif = "HTA Grado 1"; else if (sys >= 120) clasif = "Elevada"; else if (sys < 90 || dia < 60) clasif = "Hipotensión";
+  await enviarDatos("hta", { dni, id: dni, fecha: new Date().toISOString(), nombre: document.getElementById("hta-nombre").value.trim(), edad: +document.getElementById("hta-edad").value, sexo: document.getElementById("hta-sexo").value, peso: +document.getElementById("hta-peso").value, talla: calc.tallaNormalizada, imc: calc.imc, sistolica: sys, diastolica: dia, clasificacion: clasif, alerta: ["Crisis", "HTA Grado 2", "Hipotensión"].includes(clasif) ? "Sí" : "No", telefono: document.getElementById("hta-tel").value.trim() });
+  e.target.reset(); evaluarAlertaHtaInputs(); pintarInfoPaciente("hta", null, []); renderizarTodo();
 });
 
 document.getElementById("form-db").addEventListener("submit", async e => {
   e.preventDefault();
-  const resBox = document.getElementById("db-result");
-  const dni = normalizarDni(document.getElementById("db-dni").value);
+  const resBox = document.getElementById("db-result"), dni = normalizarDni(document.getElementById("db-dni").value);
   if (dni.length < 7) { resBox.className = "result show danger"; resBox.innerHTML = "Ingresá un DNI válido (7 a 10 números)."; return; }
   const calc = calcularIMC(document.getElementById("db-peso").value, document.getElementById("db-talla").value);
   if (!calc) { resBox.className = "result show danger"; resBox.innerHTML = "Revisá peso y talla."; return; }
-  let pts = 0;
-  const edad = +document.getElementById("db-edad").value;
-  pts += edad < 45 ? 0 : edad < 55 ? 2 : edad < 65 ? 3 : 4;
-  pts += calc.imc < 25 ? 0 : calc.imc < 30 ? 1 : 3;
+  let pts = 0; const edad = +document.getElementById("db-edad").value;
+  pts += edad < 45 ? 0 : edad < 55 ? 2 : edad < 65 ? 3 : 4; pts += calc.imc < 25 ? 0 : calc.imc < 30 ? 1 : 3;
   const sexo = document.getElementById("db-sexo").value, cintura = +document.getElementById("db-cintura").value;
   pts += (sexo === "M") ? (cintura < 94 ? 0 : cintura < 102 ? 3 : 4) : (cintura < 80 ? 0 : cintura < 88 ? 3 : 4);
-  pts += +document.querySelector('input[name="db-act"]:checked').value;
-  pts += +document.querySelector('input[name="db-frut"]:checked').value;
-  pts += +document.querySelector('input[name="db-med"]:checked').value;
-  pts += +document.querySelector('input[name="db-gluc"]:checked').value;
-  pts += +document.querySelector('input[name="db-fam"]:checked').value;
+  pts += +document.querySelector('input[name="db-act"]:checked').value + +document.querySelector('input[name="db-frut"]:checked').value + +document.querySelector('input[name="db-med"]:checked').value + +document.querySelector('input[name="db-gluc"]:checked').value + +document.querySelector('input[name="db-fam"]:checked').value;
   const riesgo = pts < 7 ? "Bajo" : pts < 12 ? "Moderado" : pts < 15 ? "Alto" : "Muy alto";
-  await enviarDatos("db", {
-    dni, id: dni, fecha: new Date().toISOString(),
-    nombre: document.getElementById("db-nombre").value.trim(), edad, sexo, peso: +document.getElementById("db-peso").value,
-    talla: calc.tallaNormalizada, imc: calc.imc, cintura, puntaje: pts, riesgo, alerta: pts >= 15 ? "Sí" : "No",
-    telefono: document.getElementById("db-tel").value.trim()
-  });
-  e.target.reset(); renderizarTodo();
+  await enviarDatos("db", { dni, id: dni, fecha: new Date().toISOString(), nombre: document.getElementById("db-nombre").value.trim(), edad, sexo, peso: +document.getElementById("db-peso").value, talla: calc.tallaNormalizada, imc: calc.imc, cintura, puntaje: pts, riesgo, alerta: pts >= 15 ? "Sí" : "No", telefono: document.getElementById("db-tel").value.trim() });
+  e.target.reset(); pintarInfoPaciente("db", null, []); renderizarTodo();
 });
 
 function renderizarTodo() {
-  document.getElementById("hta-count").textContent = htaSession.length;
-  document.getElementById("db-count").textContent = dbSession.length;
+  document.getElementById("hta-count").textContent = htaSession.length; document.getElementById("db-count").textContent = dbSession.length;
   document.getElementById("pending-count-hta").textContent = pendingQueue.filter(i => i.tipo === "hta").length;
   document.getElementById("pending-count-db").textContent = pendingQueue.filter(i => i.tipo === "db").length;
   document.getElementById("sync-status-msg").textContent = pendingQueue.length ? `Hay ${pendingQueue.length} pendiente(s).` : "Sin registros pendientes.";
   poblarFiltrosResumen(); renderPanelResumen(); drawChartHta();
 }
-
 function drawChartHta() {
-  const ctx = document.getElementById('hta-chart');
-  if (!ctx) return;
-  if (chartHta) chartHta.destroy();
-  chartHta = new Chart(ctx, {
-    type: 'bar',
-    data: { labels: ['Normal', 'Alerta'], datasets: [{ label: 'Casos', data: [htaSession.filter(r => r.alerta === "No").length, htaSession.filter(r => r.alerta === "Sí").length], backgroundColor: [COLORES.accent || '#0f766e', '#991b1b'] }] },
-    options: { responsive: true, maintainAspectRatio: false }
-  });
+  const ctx = document.getElementById('hta-chart'); if (!ctx) return; if (chartHta) chartHta.destroy();
+  chartHta = new Chart(ctx, { type: 'bar', data: { labels: ['Normal', 'Alerta'], datasets: [{ label: 'Casos', data: [htaSession.filter(r => r.alerta === "No").length, htaSession.filter(r => r.alerta === "Sí").length], backgroundColor: [COLORES.accent || '#0f766e', '#991b1b'] }] }, options: { responsive: true, maintainAspectRatio: false } });
 }
-
+document.getElementById("hta-sis").addEventListener("input", evaluarAlertaHtaInputs);
+document.getElementById("hta-dia").addEventListener("input", evaluarAlertaHtaInputs);
 aplicarColores(); aplicarEstadoSesion(); updateDates(); setInterval(updateDates, 60000); renderizarTodo();
 </script>
 </body>
