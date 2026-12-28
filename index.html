@@ -7,76 +7,76 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <style>
   :root {
-    --primary: #14532d;
-    --secondary: #7f1d1d;
-    --danger: #b91c1c;
-    --bg: #f3f4f6;
+    --primary: #1e293b;
+    --primary-hover: #0f172a;
+    --secondary: #475569;
+    --accent: #0f766e;
+    --danger: #991b1b;
+    --bg: #eef2f6;
     --card: #ffffff;
-    --text: #1f2937;
-    --muted: #6b7280;
+    --border: #cbd5e1;
+    --text: #1e293b;
+    --muted: #64748b;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
   body {
     background: var(--bg);
     color: var(--text);
     padding-bottom: 40px;
-    background-size: cover;
-    background-position: center;
-    background-attachment: fixed;
-    background-repeat: no-repeat;
-    transition: background-image 0.35s ease;
-  }
-  body.bg-hta {
-    background-image: linear-gradient(rgba(20,83,45,.82), rgba(15,23,42,.78)), url('https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=1600&q=80');
-  }
-  body.bg-db {
-    background-image: linear-gradient(rgba(127,29,29,.80), rgba(20,83,45,.78)), url('https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1600&q=80');
-  }
-  body.bg-resumen, body.bg-conexion {
-    background-image: linear-gradient(rgba(20,83,45,.85), rgba(127,29,29,.75)), url('https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=1600&q=80');
-  }
-  body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    background: linear-gradient(135deg, #14532d 0%, #7f1d1d 100%);
-    z-index: -2;
+    line-height: 1.45;
   }
   header {
-    background: linear-gradient(135deg, rgba(20,83,45,.95), rgba(127,29,29,.95));
-    color: #fff; padding: 20px; text-align: center;
-    box-shadow: 0 2px 8px rgba(0,0,0,.3);
-    backdrop-filter: blur(4px);
+    background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+    color: #f8fafc;
+    padding: 20px;
+    text-align: center;
+    border-bottom: 3px solid var(--accent);
   }
-  .header-logos { display: flex; justify-content: center; align-items: center; gap: 24px; margin-bottom: 8px; flex-wrap: wrap; }
-  .header-logos img { height: 60px; width: auto; object-fit: contain; filter: drop-shadow(0 2px 4px rgba(0,0,0,.4)); background: rgba(255,255,255,0.9); border-radius: 8px; padding: 5px; }
-  header h1 { font-size: 1.4rem; margin-bottom: 4px; }
-  header p { font-size: .9rem; opacity: .9; }
-  .header-row { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .header-logos { display: flex; justify-content: center; align-items: center; gap: 20px; margin-bottom: 10px; flex-wrap: wrap; }
+  .header-logos img {
+    height: 54px; width: auto; object-fit: contain;
+    background: #f8fafc; border-radius: 8px; padding: 5px 10px;
+  }
+  header h1 { font-size: 1.35rem; font-weight: 700; margin-bottom: 4px; }
+  header p { font-size: .9rem; color: #cbd5e1; }
+  .header-row { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
 
   /* SEMÁFORO (LED) */
   .status-badge {
     display: inline-flex; align-items: center; gap: 8px;
     font-size: .8rem; padding: 6px 14px; border-radius: 20px;
-    background: rgba(0,0,0,.3); font-weight: 600;
-    transition: all 0.3s ease;
+    background: rgba(15,23,42,.55); color: #f1f5f9; font-weight: 600;
+    border: 1px solid rgba(255,255,255,.14);
   }
   .led {
-    width: 12px; height: 12px; border-radius: 50%;
-    background: #9ca3af; box-shadow: 0 0 0 transparent;
-    transition: all 0.3s ease;
+    width: 10px; height: 10px; border-radius: 50%;
+    background: #94a3b8;
   }
-  .status-badge.cloud .led { background: #10b981; box-shadow: 0 0 8px #10b981; }
-  .status-badge.local .led { background: #ef4444; box-shadow: 0 0 8px #ef4444; }
-  .status-badge.saving .led { background: #f59e0b; box-shadow: 0 0 8px #f59e0b; animation: pulse 1s infinite; }
+  .status-badge.cloud .led { background: #14b8a6; }
+  .status-badge.local .led { background: #ef4444; }
+  .status-badge.saving .led { background: #f59e0b; animation: pulse 1s infinite; }
 
-  @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.4; } 100% { opacity: 1; } }
+  @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.35; } 100% { opacity: 1; } }
 
-  .clock-badge { display: inline-block; font-size: .78rem; padding: 4px 12px; border-radius: 12px; background: rgba(255,255,255,.3); font-weight: 600; }
+  .clock-badge {
+    display: inline-flex; align-items: center; font-size: .78rem;
+    padding: 5px 12px; border-radius: 20px;
+    background: rgba(255,255,255,.12); color: #e2e8f0; font-weight: 600;
+  }
 
-  nav.tabs { display: flex; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.08); position: sticky; top: 0; z-index: 10; }
-  nav.tabs button { flex: 1; padding: 16px 6px; font-size: .95rem; font-weight: 600; border: none; background: transparent; cursor: pointer; color: var(--muted); border-bottom: 4px solid transparent; transition: .2s; }
-  nav.tabs button.active { color: var(--primary); border-bottom-color: var(--primary); background: #f0fdf4; }
+  nav.tabs {
+    display: flex; background: #ffffff;
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 10;
+  }
+  nav.tabs button {
+    flex: 1; padding: 14px 6px; font-size: .92rem; font-weight: 600;
+    border: none; background: transparent; cursor: pointer;
+    color: var(--muted); border-bottom: 3px solid transparent; transition: .18s;
+  }
+  nav.tabs button.active {
+    color: var(--primary); border-bottom-color: var(--accent); background: #f8fafc;
+  }
 
   main { max-width: 1100px; margin: 0 auto; padding: 18px; }
   .panel { display: none; }
@@ -87,67 +87,91 @@
   @media(max-width: 800px) { .grid { grid-template-columns: 1fr; } }
   @media(max-width: 500px) { .grid-4 { grid-template-columns: 1fr; } }
 
-  .card { background: rgba(255,255,255,.95); backdrop-filter: blur(2px); border-radius: 12px; padding: 18px; box-shadow: 0 4px 12px rgba(0,0,0,.15); margin-bottom: 16px; }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 18px; margin-bottom: 16px;
+  }
   .card h2 { font-size: 1.05rem; margin-bottom: 14px; color: var(--primary); }
-  .card h3 { font-size: .95rem; margin: 14px 0 8px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+  .card h3 { font-size: .9rem; margin: 14px 0 8px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
 
-  label { display: block; font-size: .85rem; font-weight: 600; margin-bottom: 4px; color: #374151; }
-  input, select { width: 100%; padding: 12px; font-size: 1rem; border: 2px solid #e5e7eb; border-radius: 8px; margin-bottom: 12px; background: #fff; }
-  input:focus, select:focus { outline: none; border-color: var(--primary); }
+  label { display: block; font-size: .85rem; font-weight: 600; margin-bottom: 4px; color: #334155; }
+  input, select {
+    width: 100%; padding: 11px 12px; font-size: .98rem;
+    border: 1.5px solid var(--border); border-radius: 8px;
+    margin-bottom: 12px; background: #fff; color: var(--text);
+  }
+  input:focus, select:focus { outline: none; border-color: var(--accent); }
   .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 
-  button.submit { width: 100%; padding: 16px; font-size: 1.05rem; font-weight: 700; background: var(--primary); color: #fff; border: none; border-radius: 10px; cursor: pointer; transition: .2s; margin-top: 8px; }
-  button.submit:hover { background: #0f3d1f; }
-  button.submit:disabled { background: #9ca3af; cursor: not-allowed; }
+  button.submit {
+    width: 100%; padding: 14px; font-size: 1rem; font-weight: 700;
+    background: var(--primary); color: #fff; border: none;
+    border-radius: 8px; cursor: pointer; transition: .18s; margin-top: 6px;
+  }
+  button.submit:hover { background: var(--primary-hover); }
+  button.submit:disabled { background: #94a3b8; cursor: not-allowed; }
+  button.secondary-btn { background: var(--secondary); }
+  button.secondary-btn:hover { background: #334155; }
 
-  .result { margin-top: 14px; padding: 14px; border-radius: 10px; font-weight: 700; text-align: center; font-size: 1.05rem; display: none; }
+  .result { margin-top: 14px; padding: 13px; border-radius: 8px; font-weight: 600; text-align: center; font-size: .98rem; display: none; }
   .result.show { display: block; }
-  .result.ok { background: #d1e7dd; color: #0f5132; }
-  .result.danger { background: #f8d7da; color: #842029; }
+  .result.ok { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+  .result.danger { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
 
   .counter { font-size: 2rem; font-weight: 700; color: var(--primary); text-align: center; }
   .counter-label { text-align: center; font-size: .85rem; color: var(--muted); margin-bottom: 12px; }
-  .chart-wrap { position: relative; height: 300px; margin-top: 10px; }
+  .queue-box {
+    margin-top: 12px; padding: 12px; border-radius: 8px;
+    background: #f8fafc; border: 1px solid var(--border); font-size: .88rem;
+  }
+  .chart-wrap { position: relative; height: 290px; margin-top: 10px; }
 
-  .auto-fecha-info { display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: #f0fdf4; border: 2px solid #bbf7d0; border-radius: 10px; margin-bottom: 14px; }
-  .auto-fecha-icon { font-size: 1.6rem; }
-  .auto-fecha-label { font-size: .75rem; color: #495057; font-weight: 600; text-transform: uppercase; letter-spacing: .3px; }
-  .auto-fecha-value { font-size: 1rem; font-weight: 700; color: var(--primary); margin-top: 3px; }
+  .auto-fecha-info {
+    display: flex; align-items: center; gap: 12px; padding: 11px 14px;
+    background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 14px;
+  }
+  .auto-fecha-icon { font-size: 1.4rem; }
+  .auto-fecha-label { font-size: .74rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .3px; }
+  .auto-fecha-value { font-size: .95rem; font-weight: 700; color: var(--primary); margin-top: 2px; }
 
-  .pregunta { padding: 10px 0; border-bottom: 1px solid #f0f0f0; }
+  .pregunta { padding: 10px 0; border-bottom: 1px solid #e2e8f0; }
   .pregunta:last-child { border-bottom: none; }
-  .pregunta .label-q { font-size: .88rem; font-weight: 600; margin-bottom: 6px; display: block; color: #374151; }
+  .pregunta .label-q { font-size: .88rem; font-weight: 600; margin-bottom: 6px; display: block; color: #334155; }
   .opts { display: flex; gap: 8px; flex-wrap: wrap; }
-  .opts label { flex: 1; min-width: 70px; padding: 10px; background: #f9fafb; border: 2px solid #e5e7eb; border-radius: 8px; text-align: center; cursor: pointer; font-size: .85rem; font-weight: 500; margin: 0; }
+  .opts label {
+    flex: 1; min-width: 70px; padding: 10px; background: #f8fafc;
+    border: 1.5px solid var(--border); border-radius: 8px;
+    text-align: center; cursor: pointer; font-size: .85rem; font-weight: 500; margin: 0;
+  }
   .opts input[type=radio] { display: none; }
   .opts label:has(input:checked) { background: var(--primary); color: #fff; border-color: var(--primary); }
 
-  .kpi { text-align: center; padding: 22px 10px; }
+  .kpi { text-align: center; padding: 20px 10px; }
   .kpi-val { font-size: 2rem; font-weight: 700; color: var(--primary); line-height: 1.1; }
   .kpi-label { font-size: .78rem; color: var(--muted); margin-top: 6px; text-transform: uppercase; }
 
-  .foto-card img { width: 100%; height: auto; border-radius: 10px; display: block; }
+  .foto-card img { width: 100%; max-height: 320px; object-fit: cover; border-radius: 8px; display: block; }
   .foto-card p { font-size: .85rem; color: var(--muted); margin-top: 10px; text-align: center; }
 
   footer.credit {
-    text-align: center; padding: 28px 18px; margin-top: 40px;
-    background: rgba(20,83,45,.95); color: #fff; font-size: .85rem;
-    border-top: 4px solid var(--secondary);
+    text-align: center; padding: 24px 18px; margin-top: 36px;
+    background: #1e293b; color: #e2e8f0; font-size: .85rem;
+    border-top: 3px solid var(--accent);
   }
-  footer.credit strong { color: #fde047; }
+  footer.credit strong { color: #f8fafc; }
 </style>
 </head>
-<body class="bg-hta">
+<body>
 
 <header>
   <div class="header-logos">
     <img src="img/hurlingham.jpg" alt="Hurlingham Municipio" onerror="this.style.display='none'">
     <img src="img/unahur.png" alt="UNAHUR" onerror="this.style.display='none'">
   </div>
-  <h1>🩺 Posta de Tamizaje</h1>
+  <h1>Posta de Tamizaje</h1>
   <p id="caps-subtitulo">CAPS Ángel Bo — Potosí y Levalle (B° San Damián)</p>
-  <div class="header-row" style="margin-top:6px;">
-    <select id="caps-select" aria-label="Seleccionar CAPS de Hurlingham" style="width:auto;min-width:270px;padding:6px 12px;margin:0;border-radius:10px;font-size:.85rem;font-weight:600;color:#14532d;background:rgba(255,255,255,.95);border:none;">
+  <div class="header-row">
+    <select id="caps-select" aria-label="Seleccionar CAPS de Hurlingham" style="width:auto;min-width:270px;padding:7px 12px;margin:0;border-radius:8px;font-size:.85rem;font-weight:600;color:#0f172a;background:#f8fafc;border:1px solid #cbd5e1;">
       <option value="Ángel Bo">Ángel Bo — Potosí y Levalle (B° San Damián)</option>
       <option value="San José Obrero">San José Obrero — Quequén y Levalle</option>
       <option value="21 de Agosto">21 de Agosto — Granada 2349 (B° El Destino)</option>
@@ -162,22 +186,22 @@
       <option value="ATEPAM">ATEPAM — Hurlingham</option>
       <option value="otro">Otro CAPS (escribir manual…)</option>
     </select>
-    <input type="text" id="caps-custom" placeholder="Nombre del CAPS…" style="display:none;width:auto;min-width:210px;padding:6px 12px;margin:0;border-radius:10px;font-size:.85rem;color:#111827;background:#fff;border:none;">
+    <input type="text" id="caps-custom" placeholder="Nombre del CAPS…" style="display:none;width:auto;min-width:210px;padding:7px 12px;margin:0;border-radius:8px;font-size:.85rem;color:#0f172a;background:#f8fafc;border:1px solid #cbd5e1;">
   </div>
   <div class="header-row">
     <div id="status-badge" class="status-badge">
       <div class="led"></div>
       <span id="status-text">Esperando envío...</span>
     </div>
-    <div id="live-clock" class="clock-badge">📅 —</div>
+    <div id="live-clock" class="clock-badge">—</div>
   </div>
 </header>
 
 <nav class="tabs">
-  <button class="tab active" data-tab="hta">🩺 Hipertensión</button>
-  <button class="tab" data-tab="db">🩸 Diabetes</button>
-  <button class="tab" data-tab="resumen">📊 Resumen</button>
-  <button class="tab" data-tab="conexion">⚙️ Conexión</button>
+  <button class="tab active" data-tab="hta">Hipertensión</button>
+  <button class="tab" data-tab="db">Diabetes</button>
+  <button class="tab" data-tab="resumen">Resumen</button>
+  <button class="tab" data-tab="conexion">Conexión</button>
 </nav>
 
 <main>
@@ -214,13 +238,16 @@
       </div>
       <label>Teléfono</label>
       <input type="tel" id="hta-tel">
-      <button type="submit" class="submit">💾 Guardar control</button>
+      <button type="submit" class="submit">Guardar control</button>
       <div id="hta-result" class="result"></div>
     </form>
     <div class="card">
-      <h2>Registros Locales</h2>
+      <h2>Registros en dispositivo</h2>
       <div class="counter" id="hta-count">0</div>
-      <div class="counter-label">En este dispositivo</div>
+      <div class="counter-label">Historial local HTA</div>
+      <div class="queue-box">
+        Pendientes de subir a la nube: <strong id="pending-count-hta">0</strong>
+      </div>
     </div>
   </div>
   <div class="grid">
@@ -280,13 +307,16 @@
 
       <label style="margin-top:14px">Teléfono</label>
       <input type="tel" id="db-tel">
-      <button type="submit" class="submit">💾 Guardar tamizaje</button>
+      <button type="submit" class="submit">Guardar tamizaje</button>
       <div id="db-result" class="result"></div>
     </form>
     <div class="card">
-      <h2>Registros Locales</h2>
+      <h2>Registros en dispositivo</h2>
       <div class="counter" id="db-count">0</div>
-      <div class="counter-label">En este dispositivo</div>
+      <div class="counter-label">Historial local Diabetes</div>
+      <div class="queue-box">
+        Pendientes de subir a la nube: <strong id="pending-count-db">0</strong>
+      </div>
     </div>
   </div>
 </section>
@@ -296,8 +326,13 @@
   <div class="grid grid-4">
     <div class="card kpi"><div class="kpi-val" id="kpi-hta">0</div><div class="kpi-label">Registros HTA</div></div>
     <div class="card kpi"><div class="kpi-val" id="kpi-db">0</div><div class="kpi-label">Registros DB</div></div>
-    <div class="card kpi"><div class="kpi-val" id="kpi-alertas" style="color:#b91c1c">0</div><div class="kpi-label">Alertas</div></div>
+    <div class="card kpi"><div class="kpi-val" id="kpi-alertas" style="color:#991b1b">0</div><div class="kpi-label">Alertas</div></div>
     <div class="card kpi"><div class="kpi-val" id="kpi-edad">—</div><div class="kpi-label">Edad prom.</div></div>
+  </div>
+  <div class="card">
+    <h2>Cola offline</h2>
+    <p id="sync-status-msg">Sin registros pendientes.</p>
+    <button type="button" class="submit secondary-btn" onclick="sincronizarPendientes()">Reintentar envío de pendientes</button>
   </div>
   <div class="card foto-card">
     <img src="https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=1200&q=80" alt="Actividades de salud y tamizaje" onerror="this.parentElement.style.display='none'">
@@ -314,8 +349,8 @@
     <input type="text" id="cfg-url" placeholder="https://script.google.com/macros/s/.../exec">
     <label>Clave</label>
     <input type="password" id="cfg-clave">
-    <button type="button" class="submit" onclick="guardarConexion()">💾 Guardar conexión</button>
-    <button type="button" class="submit" style="background:#374151;margin-top:10px" onclick="probarConexion()">🔌 Probar conexión</button>
+    <button type="button" class="submit" onclick="guardarConexion()">Guardar conexión</button>
+    <button type="button" class="submit secondary-btn" style="margin-top:10px" onclick="probarConexion()">Probar conexión</button>
     <p id="cfg-msg" style="margin-top:12px;font-weight:600"></p>
   </div>
 </section>
@@ -351,8 +386,11 @@ const CONFIG = {
 
 const LS_HTA = "caps_hta_records";
 const LS_DB  = "caps_db_records";
+const LS_PENDING = "caps_pending_queue";
+
 let htaRecords = JSON.parse(localStorage.getItem(LS_HTA) || "[]");
 let dbRecords  = JSON.parse(localStorage.getItem(LS_DB)  || "[]");
+let pendingQueue = JSON.parse(localStorage.getItem(LS_PENDING) || "[]");
 let chartHta = null;
 
 const capsSelect = document.getElementById("caps-select");
@@ -364,8 +402,7 @@ function obtenerCapsInfo() {
     return { nombre, direccion: "Manual" };
   }
   const nombre = capsSelect.value;
-  const direccion = CATALOGO_CAPS[nombre] || "Hurlingham";
-  return { nombre, direccion };
+  return { nombre, direccion: CATALOGO_CAPS[nombre] || "Hurlingham" };
 }
 
 function sincronizarCapsUI() {
@@ -401,11 +438,6 @@ capsSelect.addEventListener("change", () => {
 
 capsCustom.addEventListener("input", sincronizarCapsUI);
 
-function aplicarFondoTab(tab) {
-  document.body.classList.remove("bg-hta", "bg-db", "bg-resumen", "bg-conexion");
-  document.body.classList.add("bg-" + tab);
-}
-
 function setStatus(state, msg) {
   const badge = document.getElementById("status-badge");
   const text = document.getElementById("status-text");
@@ -426,11 +458,28 @@ function calcularIMC(pesoRaw, tallaRaw) {
 }
 
 function formatearResumenClinico(tipo, payload) {
-  const alertaTxt = payload.alerta === "Sí" ? " · ⚠️ ALERTA" : "";
+  const alertaTxt = payload.alerta === "Sí" ? " · ALERTA" : "";
   if (tipo === "hta") {
     return `${payload.nombre} (CAPS ${payload.caps}) — ${payload.clasificacion} (IMC ${payload.imc})${alertaTxt}`;
   }
   return `${payload.nombre} (CAPS ${payload.caps}) — FINDRISC ${payload.puntaje} pts (${payload.riesgo}, IMC ${payload.imc})${alertaTxt}`;
+}
+
+function guardarHistorialLocal(tipo, payload) {
+  if (tipo === "hta") {
+    if (!htaRecords.some(r => r.id === payload.id)) htaRecords.push(payload);
+    localStorage.setItem(LS_HTA, JSON.stringify(htaRecords));
+  } else {
+    if (!dbRecords.some(r => r.id === payload.id)) dbRecords.push(payload);
+    localStorage.setItem(LS_DB, JSON.stringify(dbRecords));
+  }
+}
+
+function encolarPendiente(tipo, payload) {
+  if (!pendingQueue.some(item => item.payload && item.payload.id === payload.id)) {
+    pendingQueue.push({ tipo, payload });
+    localStorage.setItem(LS_PENDING, JSON.stringify(pendingQueue));
+  }
 }
 
 document.querySelectorAll(".tab").forEach(btn => {
@@ -439,7 +488,6 @@ document.querySelectorAll(".tab").forEach(btn => {
     document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
     btn.classList.add("active");
     document.getElementById("panel-" + btn.dataset.tab).classList.add("active");
-    aplicarFondoTab(btn.dataset.tab);
     if (btn.dataset.tab === "hta") drawChartHta();
   });
 });
@@ -448,7 +496,7 @@ function updateDates() {
   const fmt = new Date().toLocaleString('es-AR', { weekday:'long', day:'2-digit', month:'long', year:'numeric', hour:'2-digit', minute:'2-digit' });
   document.getElementById("hta-fecha-preview").textContent = fmt;
   document.getElementById("db-fecha-preview").textContent = fmt;
-  document.getElementById("live-clock").textContent = "📅 " + new Date().toLocaleString('es-AR', { weekday:'short', hour:'2-digit', minute:'2-digit' });
+  document.getElementById("live-clock").textContent = new Date().toLocaleString('es-AR', { weekday:'short', hour:'2-digit', minute:'2-digit' });
 }
 
 document.getElementById("form-hta").addEventListener("submit", async e => {
@@ -460,7 +508,7 @@ document.getElementById("form-hta").addEventListener("submit", async e => {
   const calc = calcularIMC(peso, document.getElementById("hta-talla").value);
   if (!calc) {
     resBox.className = "result show danger";
-    resBox.innerHTML = "⚠️ Revisá peso y talla (ej. 1.70 m o 170 cm).";
+    resBox.innerHTML = "Revisá peso y talla (ej. 1.70 m o 170 cm).";
     return;
   }
 
@@ -499,7 +547,7 @@ document.getElementById("form-hta").addEventListener("submit", async e => {
 
   await enviarDatos("hta", payload);
 
-  btn.disabled = false; btn.textContent = "💾 Guardar control";
+  btn.disabled = false; btn.textContent = "Guardar control";
   e.target.reset(); renderizarTodo();
   setTimeout(() => { resBox.className = "result"; }, 6500);
 });
@@ -513,7 +561,7 @@ document.getElementById("form-db").addEventListener("submit", async e => {
   const calc = calcularIMC(peso, document.getElementById("db-talla").value);
   if (!calc) {
     resBox.className = "result show danger";
-    resBox.innerHTML = "⚠️ Revisá peso y talla (ej. 1.70 m o 170 cm).";
+    resBox.innerHTML = "Revisá peso y talla (ej. 1.70 m o 170 cm).";
     return;
   }
 
@@ -558,51 +606,87 @@ document.getElementById("form-db").addEventListener("submit", async e => {
 
   await enviarDatos("db", payload);
 
-  btn.disabled = false; btn.textContent = "💾 Guardar tamizaje";
+  btn.disabled = false; btn.textContent = "Guardar tamizaje";
   e.target.reset(); renderizarTodo();
   setTimeout(() => { resBox.className = "result"; }, 6500);
 });
+
+async function postearPayload(tipo, payload) {
+  const res = await fetch(CONFIG.WEB_APP_URL, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({ token: CONFIG.TOKEN, tipo, payload })
+  });
+  const json = await res.json();
+  if (!json.ok) throw new Error(json.error || "Respuesta no válida del servidor");
+  return json;
+}
 
 async function enviarDatos(tipo, payload) {
   const resBox = document.getElementById(tipo + "-result");
   const resumen = formatearResumenClinico(tipo, payload);
 
+  guardarHistorialLocal(tipo, payload);
+
   if (!CONFIG.WEB_APP_URL) {
-    if (tipo === "hta") { htaRecords.push(payload); localStorage.setItem(LS_HTA, JSON.stringify(htaRecords)); }
-    else { dbRecords.push(payload); localStorage.setItem(LS_DB, JSON.stringify(dbRecords)); }
+    encolarPendiente(tipo, payload);
     setStatus("local", "Sin conexión (Modo Local)");
     resBox.className = "result show danger";
-    resBox.innerHTML = `📱 Guardado local (sin planilla).<br>${resumen}`;
+    resBox.innerHTML = `Guardado local (sin planilla).<br>${resumen}`;
     return false;
   }
 
   setStatus("saving", "Guardando en la nube...");
 
   try {
-    const res = await fetch(CONFIG.WEB_APP_URL, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ token: CONFIG.TOKEN, tipo, payload })
-    });
-
-    const json = await res.json();
-    if (!json.ok) throw new Error(json.error || "Respuesta no válida del servidor");
-
+    await postearPayload(tipo, payload);
     setStatus("cloud", "Conectado a la Nube");
     resBox.className = "result show ok";
-    resBox.innerHTML = `☁️ Guardado en la nube.<br>${resumen}`;
+    resBox.innerHTML = `Guardado en la nube.<br>${resumen}`;
     return true;
-
   } catch (err) {
     console.error(err);
-    setStatus("local", "Sin conexión (Modo Local)");
-
-    if (tipo === "hta") { htaRecords.push(payload); localStorage.setItem(LS_HTA, JSON.stringify(htaRecords)); }
-    else { dbRecords.push(payload); localStorage.setItem(LS_DB, JSON.stringify(dbRecords)); }
-
+    encolarPendiente(tipo, payload);
+    setStatus("local", "Pendiente de sincronizar");
     resBox.className = "result show danger";
-    resBox.innerHTML = `📱 Guardado local (falló internet).<br>${resumen}`;
+    resBox.innerHTML = `Guardado en cola offline.<br>${resumen}`;
     return false;
+  }
+}
+
+async function sincronizarPendientes() {
+  const msg = document.getElementById("sync-status-msg");
+  if (!CONFIG.WEB_APP_URL) {
+    msg.textContent = "Configurá primero la URL y la clave en Conexión.";
+    return;
+  }
+  if (!pendingQueue.length) {
+    msg.textContent = "Sin registros pendientes.";
+    return;
+  }
+
+  setStatus("saving", "Sincronizando pendientes...");
+  msg.textContent = `Subiendo ${pendingQueue.length} registro(s)...`;
+
+  const restantes = [];
+  for (const item of pendingQueue) {
+    try {
+      await postearPayload(item.tipo, item.payload);
+    } catch (err) {
+      restantes.push(item);
+    }
+  }
+
+  pendingQueue = restantes;
+  localStorage.setItem(LS_PENDING, JSON.stringify(pendingQueue));
+  renderizarTodo();
+
+  if (!pendingQueue.length) {
+    setStatus("cloud", "Conectado a la Nube");
+    msg.textContent = "Todos los registros pendientes se sincronizaron.";
+  } else {
+    setStatus("local", `Quedan ${pendingQueue.length} pendiente(s)`);
+    msg.textContent = `Quedaron ${pendingQueue.length} registro(s) sin subir.`;
   }
 }
 
@@ -610,11 +694,26 @@ function renderizarTodo() {
   document.getElementById("hta-count").textContent = htaRecords.length;
   document.getElementById("db-count").textContent = dbRecords.length;
 
+  const pHta = pendingQueue.filter(i => i.tipo === "hta").length;
+  const pDb  = pendingQueue.filter(i => i.tipo === "db").length;
+  document.getElementById("pending-count-hta").textContent = pHta;
+  document.getElementById("pending-count-db").textContent = pDb;
+
   document.getElementById("kpi-hta").textContent = htaRecords.length;
   document.getElementById("kpi-db").textContent = dbRecords.length;
 
   const alertas = htaRecords.filter(r => r.alerta === "Sí").length + dbRecords.filter(r => r.alerta === "Sí").length;
   document.getElementById("kpi-alertas").textContent = alertas;
+
+  const edades = [...htaRecords, ...dbRecords]
+    .map(r => Number(r.edad))
+    .filter(n => Number.isFinite(n) && n > 0);
+  const promEdad = edades.length ? (edades.reduce((a, b) => a + b, 0) / edades.length).toFixed(1) : "—";
+  document.getElementById("kpi-edad").textContent = promEdad;
+
+  document.getElementById("sync-status-msg").textContent = pendingQueue.length
+    ? `Hay ${pendingQueue.length} registro(s) pendientes de subir.`
+    : "Sin registros pendientes.";
 
   drawChartHta();
 }
@@ -634,15 +733,18 @@ function drawChartHta() {
       datasets: [{
         label: 'Casos',
         data: [normales, altas],
-        backgroundColor: ['#14532d', '#b91c1c']
+        backgroundColor: ['#334155', '#991b1b']
       }]
     },
     options: { responsive: true, maintainAspectRatio: false }
   });
 }
 
+window.addEventListener("online", () => {
+  if (pendingQueue.length && CONFIG.WEB_APP_URL) sincronizarPendientes();
+});
+
 initCapsSelector();
-aplicarFondoTab("hta");
 updateDates();
 setInterval(updateDates, 60000);
 renderizarTodo();
@@ -652,24 +754,24 @@ function guardarConexion() {
   const clave = document.getElementById("cfg-clave").value.trim();
   const msg = document.getElementById("cfg-msg");
   if (!url.startsWith("https://script.google.com/macros/s/") || !url.endsWith("/exec")) {
-    msg.textContent = "❌ Esa dirección no sirve. Tiene que empezar con https://script.google.com/macros/s/ y terminar en /exec";
+    msg.textContent = "Esa dirección no sirve. Tiene que empezar con https://script.google.com/macros/s/ y terminar en /exec";
     return;
   }
   if (!clave) {
-    msg.textContent = "❌ Falta la clave.";
+    msg.textContent = "Falta la clave.";
     return;
   }
   localStorage.setItem("posta_url", url);
   localStorage.setItem("posta_clave", clave);
   CONFIG.WEB_APP_URL = url;
   CONFIG.TOKEN = clave;
-  msg.textContent = "✅ Guardado. Ahora tocá Probar conexión.";
+  msg.textContent = "Guardado. Ahora tocá Probar conexión.";
 }
 
 async function probarConexion() {
   const msg = document.getElementById("cfg-msg");
   if (!CONFIG.WEB_APP_URL) {
-    msg.textContent = "❌ Primero guardá la conexión.";
+    msg.textContent = "Primero guardá la conexión.";
     return;
   }
   msg.textContent = "Probando...";
@@ -680,9 +782,9 @@ async function probarConexion() {
       body: JSON.stringify({ token: CONFIG.TOKEN, tipo: "test" })
     });
     const json = await res.json();
-    msg.textContent = json.ok ? "✅ Conectado a tu planilla." : "❌ " + json.error;
+    msg.textContent = json.ok ? "Conectado a tu planilla." : "Error: " + json.error;
   } catch (err) {
-    msg.textContent = "❌ No se pudo conectar. Revisá internet y la dirección.";
+    msg.textContent = "No se pudo conectar. Revisá internet y la dirección.";
   }
 }
 
