@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Posta de Tamizaje — CAPS Ángel Bo | UNAHUR</title>
+<title>Posta de Tamizaje</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <style>
   :root {
@@ -26,7 +26,7 @@
     line-height: 1.45;
   }
   header {
-    background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+    background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
     color: #f8fafc;
     padding: 20px;
     text-align: center;
@@ -37,8 +37,7 @@
     height: 54px; width: auto; object-fit: contain;
     background: #f8fafc; border-radius: 8px; padding: 5px 10px;
   }
-  header h1 { font-size: 1.35rem; font-weight: 700; margin-bottom: 4px; }
-  header p { font-size: .9rem; color: #cbd5e1; }
+  header h1 { font-size: 1.35rem; font-weight: 700; margin-bottom: 6px; }
   .header-row { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
 
   /* SEMÁFORO (LED) */
@@ -112,6 +111,8 @@
   button.submit:disabled { background: #94a3b8; cursor: not-allowed; }
   button.secondary-btn { background: var(--secondary); }
   button.secondary-btn:hover { background: #334155; }
+  button.outline-btn { background: #fff; color: var(--primary); border: 1.5px solid var(--border); }
+  button.outline-btn:hover { background: #f8fafc; }
 
   .result { margin-top: 14px; padding: 13px; border-radius: 8px; font-weight: 600; text-align: center; font-size: .98rem; display: none; }
   .result.show { display: block; }
@@ -155,7 +156,7 @@
 
   footer.credit {
     text-align: center; padding: 24px 18px; margin-top: 36px;
-    background: #1e293b; color: #e2e8f0; font-size: .85rem;
+    background: var(--primary); color: #e2e8f0; font-size: .85rem;
     border-top: 3px solid var(--accent);
   }
   footer.credit strong { color: #f8fafc; }
@@ -164,14 +165,14 @@
 <body>
 
 <header>
-  <div class="header-logos">
-    <img src="img/hurlingham.jpg" alt="Hurlingham Municipio" onerror="this.style.display='none'">
-    <img src="img/unahur.png" alt="UNAHUR" onerror="this.style.display='none'">
+  <div class="header-logos" id="header-logos">
+    <img id="logo-1" src="" alt="Logo 1" style="display:none" onerror="this.style.display='none'">
+    <img id="logo-2" src="" alt="Logo 2" style="display:none" onerror="this.style.display='none'">
   </div>
-  <h1>Posta de Tamizaje</h1>
-  <p id="caps-subtitulo">CAPS Ángel Bo — Potosí y Levalle (B° San Damián)</p>
+  <h1 id="brand-title">Posta de Tamizaje</h1>
   <div class="header-row">
-    <select id="caps-select" aria-label="Seleccionar CAPS de Hurlingham" style="width:auto;min-width:270px;padding:7px 12px;margin:0;border-radius:8px;font-size:.85rem;font-weight:600;color:#0f172a;background:#f8fafc;border:1px solid #cbd5e1;">
+    <select id="caps-select" aria-label="Seleccionar desde qué CAPS se cargan los datos" style="width:auto;min-width:290px;padding:8px 12px;margin:0;border-radius:8px;font-size:.88rem;font-weight:600;color:#0f172a;background:#f8fafc;border:1px solid #cbd5e1;">
+      <option value="">Seleccioná el CAPS de origen…</option>
       <option value="Ángel Bo">Ángel Bo — Potosí y Levalle (B° San Damián)</option>
       <option value="San José Obrero">San José Obrero — Quequén y Levalle</option>
       <option value="21 de Agosto">21 de Agosto — Granada 2349 (B° El Destino)</option>
@@ -186,7 +187,7 @@
       <option value="ATEPAM">ATEPAM — Hurlingham</option>
       <option value="otro">Otro CAPS (escribir manual…)</option>
     </select>
-    <input type="text" id="caps-custom" placeholder="Nombre del CAPS…" style="display:none;width:auto;min-width:210px;padding:7px 12px;margin:0;border-radius:8px;font-size:.85rem;color:#0f172a;background:#f8fafc;border:1px solid #cbd5e1;">
+    <input type="text" id="caps-custom" placeholder="Nombre del CAPS…" style="display:none;width:auto;min-width:210px;padding:8px 12px;margin:0;border-radius:8px;font-size:.88rem;color:#0f172a;background:#f8fafc;border:1px solid #cbd5e1;">
   </div>
   <div class="header-row">
     <div id="status-badge" class="status-badge">
@@ -336,33 +337,65 @@
   </div>
   <div class="card foto-card">
     <img src="https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=1200&q=80" alt="Actividades de salud y tamizaje" onerror="this.parentElement.style.display='none'">
-    <p id="caps-foto-pie">CAPS Ángel Bo — Potosí y Levalle (B° San Damián)</p>
+    <p id="caps-foto-pie">Posta de Tamizaje</p>
   </div>
 </section>
 
 <!-- PANEL CONEXIÓN -->
 <section id="panel-conexion" class="panel">
-  <div class="card">
-    <h2>Conexión con tu planilla</h2>
-    <p>Pegá la dirección de tu aplicación de Google Sheets y la clave que elegiste.</p>
-    <label>Dirección (URL)</label>
-    <input type="text" id="cfg-url" placeholder="https://script.google.com/macros/s/.../exec">
-    <label>Clave</label>
-    <input type="password" id="cfg-clave">
-    <button type="button" class="submit" onclick="guardarConexion()">Guardar conexión</button>
-    <button type="button" class="submit secondary-btn" style="margin-top:10px" onclick="probarConexion()">Probar conexión</button>
-    <p id="cfg-msg" style="margin-top:12px;font-weight:600"></p>
+  <div class="grid">
+    <div class="card">
+      <h2>Conexión con tu planilla</h2>
+      <p>Pegá la dirección de tu aplicación de Google Sheets y la clave que elegiste.</p>
+      <label>Dirección (URL)</label>
+      <input type="text" id="cfg-url" placeholder="https://script.google.com/macros/s/.../exec">
+      <label>Clave</label>
+      <input type="password" id="cfg-clave">
+      <button type="button" class="submit" onclick="guardarConexion()">Guardar conexión</button>
+      <button type="button" class="submit secondary-btn" style="margin-top:10px" onclick="probarConexion()">Probar conexión</button>
+      <p id="cfg-msg" style="margin-top:12px;font-weight:600"></p>
+    </div>
+
+    <div class="card">
+      <h2>Marca blanca (White-label)</h2>
+      <p>Personalizá el sistema para el municipio, clínica o cliente sin tocar código.</p>
+      <label>Nombre del sistema</label>
+      <input type="text" id="brand-cfg-title" placeholder="Ej. Posta de Tamizaje">
+      <label>Región / leyenda base</label>
+      <input type="text" id="brand-cfg-region" placeholder="Ej. Hurlingham">
+      <div class="row">
+        <div><label>Color principal</label><input type="color" id="brand-cfg-primary" value="#1e293b" style="height:44px;padding:4px;"></div>
+        <div><label>Color acento</label><input type="color" id="brand-cfg-accent" value="#0f766e" style="height:44px;padding:4px;"></div>
+      </div>
+      <label>URL Logo 1 (opcional)</label>
+      <input type="text" id="brand-cfg-logo1" placeholder="https://... o img/logo1.png">
+      <label>URL Logo 2 (opcional)</label>
+      <input type="text" id="brand-cfg-logo2" placeholder="https://... o img/logo2.png">
+      <label>Texto del pie de página</label>
+      <input type="text" id="brand-cfg-footer" placeholder="Ej. Sistema de Tamizaje — Uso clínico">
+      <button type="button" class="submit" onclick="guardarMarca()">Guardar marca blanca</button>
+      <button type="button" class="submit outline-btn" style="margin-top:10px" onclick="restablecerMarca()">Restablecer valores base</button>
+      <p id="brand-msg" style="margin-top:12px;font-weight:600"></p>
+    </div>
   </div>
 </section>
 </main>
 
-<footer class="credit">
-  <strong>UNAHUR</strong><br>
-  Desarrollado por <strong>Alumnos de la Universidad Nacional de Hurlingham</strong><br>
-  <span style="opacity:.85; font-size:.8rem;">Materia <strong>Salud Comunitaria 5</strong></span>
+<footer class="credit" id="brand-footer">
+  <strong>Posta de Tamizaje</strong> · <span>Registro clínico y comunitario</span>
 </footer>
 
 <script>
+const DEFAULT_BRAND = {
+  title: "Posta de Tamizaje",
+  region: "Hurlingham",
+  primary: "#1e293b",
+  accent: "#0f766e",
+  logo1: "",
+  logo2: "",
+  footer: "Posta de Tamizaje · Registro clínico y comunitario"
+};
+
 const CATALOGO_CAPS = {
   "Ángel Bo": "Potosí y Levalle (B° San Damián)",
   "San José Obrero": "Quequén y Levalle",
@@ -378,10 +411,12 @@ const CATALOGO_CAPS = {
   "ATEPAM": "Hurlingham"
 };
 
+let BRAND = { ...DEFAULT_BRAND, ...JSON.parse(localStorage.getItem("posta_brand") || "{}") };
+
 const CONFIG = {
   WEB_APP_URL: localStorage.getItem("posta_url") || "",
   TOKEN: localStorage.getItem("posta_clave") || "",
-  CAPS: localStorage.getItem("posta_caps") || "Ángel Bo"
+  CAPS: localStorage.getItem("posta_caps") || ""
 };
 
 const LS_HTA = "caps_hta_records";
@@ -396,26 +431,87 @@ let chartHta = null;
 const capsSelect = document.getElementById("caps-select");
 const capsCustom = document.getElementById("caps-custom");
 
+function aplicarMarca() {
+  document.documentElement.style.setProperty("--primary", BRAND.primary || DEFAULT_BRAND.primary);
+  document.documentElement.style.setProperty("--accent", BRAND.accent || DEFAULT_BRAND.accent);
+  document.getElementById("brand-title").textContent = BRAND.title || DEFAULT_BRAND.title;
+  document.getElementById("brand-footer").textContent = BRAND.footer || DEFAULT_BRAND.footer;
+
+  const l1 = document.getElementById("logo-1");
+  const l2 = document.getElementById("logo-2");
+  if (BRAND.logo1) { l1.src = BRAND.logo1; l1.style.display = "inline-block"; } else { l1.style.display = "none"; }
+  if (BRAND.logo2) { l2.src = BRAND.logo2; l2.style.display = "inline-block"; } else { l2.style.display = "none"; }
+
+  document.getElementById("brand-cfg-title").value = BRAND.title || "";
+  document.getElementById("brand-cfg-region").value = BRAND.region || "";
+  document.getElementById("brand-cfg-primary").value = BRAND.primary || DEFAULT_BRAND.primary;
+  document.getElementById("brand-cfg-accent").value = BRAND.accent || DEFAULT_BRAND.accent;
+  document.getElementById("brand-cfg-logo1").value = BRAND.logo1 || "";
+  document.getElementById("brand-cfg-logo2").value = BRAND.logo2 || "";
+  document.getElementById("brand-cfg-footer").value = BRAND.footer || "";
+
+  sincronizarCapsUI();
+}
+
+function guardarMarca() {
+  BRAND = {
+    title: document.getElementById("brand-cfg-title").value.trim() || DEFAULT_BRAND.title,
+    region: document.getElementById("brand-cfg-region").value.trim() || DEFAULT_BRAND.region,
+    primary: document.getElementById("brand-cfg-primary").value || DEFAULT_BRAND.primary,
+    accent: document.getElementById("brand-cfg-accent").value || DEFAULT_BRAND.accent,
+    logo1: document.getElementById("brand-cfg-logo1").value.trim(),
+    logo2: document.getElementById("brand-cfg-logo2").value.trim(),
+    footer: document.getElementById("brand-cfg-footer").value.trim() || DEFAULT_BRAND.footer
+  };
+  localStorage.setItem("posta_brand", JSON.stringify(BRAND));
+  aplicarMarca();
+  document.getElementById("brand-msg").textContent = "Marca blanca guardada.";
+}
+
+function restablecerMarca() {
+  BRAND = { ...DEFAULT_BRAND };
+  localStorage.removeItem("posta_brand");
+  aplicarMarca();
+  document.getElementById("brand-msg").textContent = "Valores base restablecidos.";
+}
+
 function obtenerCapsInfo() {
   if (capsSelect.value === "otro") {
-    const nombre = capsCustom.value.trim() || "Otro CAPS (Hurlingham)";
+    const nombre = capsCustom.value.trim() || "Otro CAPS";
     return { nombre, direccion: "Manual" };
   }
+  if (!capsSelect.value) {
+    return { nombre: "Sin seleccionar", direccion: "" };
+  }
   const nombre = capsSelect.value;
-  return { nombre, direccion: CATALOGO_CAPS[nombre] || "Hurlingham" };
+  return { nombre, direccion: CATALOGO_CAPS[nombre] || (BRAND.region || "") };
 }
 
 function sincronizarCapsUI() {
   const info = obtenerCapsInfo();
-  CONFIG.CAPS = info.nombre;
-  localStorage.setItem("posta_caps", info.nombre);
-  document.title = `Posta de Tamizaje — CAPS ${info.nombre} | UNAHUR`;
-  document.getElementById("caps-subtitulo").textContent = `CAPS ${info.nombre} — ${info.direccion}`;
-  document.getElementById("caps-foto-pie").textContent = `CAPS ${info.nombre} — ${info.direccion}`;
+  const guardado = capsSelect.value === "otro" ? info.nombre : capsSelect.value;
+  CONFIG.CAPS = guardado;
+  const baseTitle = BRAND.title || DEFAULT_BRAND.title;
+  const region = BRAND.region || DEFAULT_BRAND.region;
+
+  if (guardado) {
+    localStorage.setItem("posta_caps", guardado);
+    document.title = `${baseTitle} — ${info.nombre}`;
+    document.getElementById("caps-foto-pie").textContent = info.direccion
+      ? `${info.nombre} — ${info.direccion}`
+      : info.nombre;
+  } else {
+    localStorage.removeItem("posta_caps");
+    document.title = `${baseTitle}${region ? " — " + region : ""}`;
+    document.getElementById("caps-foto-pie").textContent = `${baseTitle}${region ? " — " + region : ""}`;
+  }
 }
 
 function initCapsSelector() {
-  if (Object.prototype.hasOwnProperty.call(CATALOGO_CAPS, CONFIG.CAPS)) {
+  if (!CONFIG.CAPS) {
+    capsSelect.value = "";
+    capsCustom.style.display = "none";
+  } else if (Object.prototype.hasOwnProperty.call(CATALOGO_CAPS, CONFIG.CAPS)) {
     capsSelect.value = CONFIG.CAPS;
     capsCustom.style.display = "none";
   } else {
@@ -459,10 +555,11 @@ function calcularIMC(pesoRaw, tallaRaw) {
 
 function formatearResumenClinico(tipo, payload) {
   const alertaTxt = payload.alerta === "Sí" ? " · ALERTA" : "";
+  const capsTxt = payload.caps && payload.caps !== "Sin seleccionar" ? ` (${payload.caps})` : "";
   if (tipo === "hta") {
-    return `${payload.nombre} (CAPS ${payload.caps}) — ${payload.clasificacion} (IMC ${payload.imc})${alertaTxt}`;
+    return `${payload.nombre}${capsTxt} — ${payload.clasificacion} (IMC ${payload.imc})${alertaTxt}`;
   }
-  return `${payload.nombre} (CAPS ${payload.caps}) — FINDRISC ${payload.puntaje} pts (${payload.riesgo}, IMC ${payload.imc})${alertaTxt}`;
+  return `${payload.nombre}${capsTxt} — FINDRISC ${payload.puntaje} pts (${payload.riesgo}, IMC ${payload.imc})${alertaTxt}`;
 }
 
 function guardarHistorialLocal(tipo, payload) {
@@ -503,6 +600,13 @@ document.getElementById("form-hta").addEventListener("submit", async e => {
   e.preventDefault();
   const btn = e.target.querySelector("button.submit");
   const resBox = document.getElementById("hta-result");
+
+  if (!capsSelect.value) {
+    resBox.className = "result show danger";
+    resBox.innerHTML = "Seleccioná desde qué CAPS cargás los datos en la barra superior.";
+    capsSelect.focus();
+    return;
+  }
 
   const peso = +document.getElementById("hta-peso").value;
   const calc = calcularIMC(peso, document.getElementById("hta-talla").value);
@@ -556,6 +660,13 @@ document.getElementById("form-db").addEventListener("submit", async e => {
   e.preventDefault();
   const btn = e.target.querySelector("button.submit");
   const resBox = document.getElementById("db-result");
+
+  if (!capsSelect.value) {
+    resBox.className = "result show danger";
+    resBox.innerHTML = "Seleccioná desde qué CAPS cargás los datos en la barra superior.";
+    capsSelect.focus();
+    return;
+  }
 
   const peso = +document.getElementById("db-peso").value;
   const calc = calcularIMC(peso, document.getElementById("db-talla").value);
@@ -733,7 +844,7 @@ function drawChartHta() {
       datasets: [{
         label: 'Casos',
         data: [normales, altas],
-        backgroundColor: ['#334155', '#991b1b']
+        backgroundColor: [BRAND.secondary || '#475569', '#991b1b']
       }]
     },
     options: { responsive: true, maintainAspectRatio: false }
@@ -745,6 +856,7 @@ window.addEventListener("online", () => {
 });
 
 initCapsSelector();
+aplicarMarca();
 updateDates();
 setInterval(updateDates, 60000);
 renderizarTodo();
