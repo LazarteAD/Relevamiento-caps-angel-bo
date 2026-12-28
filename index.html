@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Posta de Tamizaje — CAPS Dr. Ángel Bo | UNAHUR</title>
+<title>Posta de Tamizaje — CAPS Ángel Bo | UNAHUR</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <style>
   :root {
@@ -20,11 +20,20 @@
     background: var(--bg);
     color: var(--text);
     padding-bottom: 40px;
-    background-image: linear-gradient(rgba(20,83,45,.85), rgba(127,29,29,.75)), url('img/caps-frente.jpg');
     background-size: cover;
     background-position: center;
     background-attachment: fixed;
     background-repeat: no-repeat;
+    transition: background-image 0.35s ease;
+  }
+  body.bg-hta {
+    background-image: linear-gradient(rgba(20,83,45,.82), rgba(15,23,42,.78)), url('https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=1600&q=80');
+  }
+  body.bg-db {
+    background-image: linear-gradient(rgba(127,29,29,.80), rgba(20,83,45,.78)), url('https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1600&q=80');
+  }
+  body.bg-resumen, body.bg-conexion {
+    background-image: linear-gradient(rgba(20,83,45,.85), rgba(127,29,29,.75)), url('https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=1600&q=80');
   }
   body::before {
     content: "";
@@ -128,7 +137,7 @@
   footer.credit strong { color: #fde047; }
 </style>
 </head>
-<body>
+<body class="bg-hta">
 
 <header>
   <div class="header-logos">
@@ -136,7 +145,25 @@
     <img src="img/unahur.png" alt="UNAHUR" onerror="this.style.display='none'">
   </div>
   <h1>🩺 Posta de Tamizaje</h1>
-  <p>CAPS Dr. Ángel Bo — William Morris, Hurlingham</p>
+  <p id="caps-subtitulo">CAPS Ángel Bo — Potosí y Levalle (B° San Damián)</p>
+  <div class="header-row" style="margin-top:6px;">
+    <select id="caps-select" aria-label="Seleccionar CAPS de Hurlingham" style="width:auto;min-width:270px;padding:6px 12px;margin:0;border-radius:10px;font-size:.85rem;font-weight:600;color:#14532d;background:rgba(255,255,255,.95);border:none;">
+      <option value="Ángel Bo">Ángel Bo — Potosí y Levalle (B° San Damián)</option>
+      <option value="San José Obrero">San José Obrero — Quequén y Levalle</option>
+      <option value="21 de Agosto">21 de Agosto — Granada 2349 (B° El Destino)</option>
+      <option value="Barrio Mitre">Barrio Mitre — Palermo 555 (B° Bartolomé Mitre)</option>
+      <option value="2 de Abril">2 de Abril — La Trilla y Ciudadela (B° 2 de Abril)</option>
+      <option value="2 de Junio">2 de Junio — Ernesto Plass y Nightingale</option>
+      <option value="Ramón Carrillo">Ramón Carrillo — Manuela Pedraza 750 (y Niza)</option>
+      <option value="Eva Perón">Eva Perón — J. Jufré 2263</option>
+      <option value="El Libertador">El Libertador — Franklin y Carabelas (B° El Libertador)</option>
+      <option value="San Damián y Morris">San Damián y Morris — Ojeda e/ Costanera y Albéniz 2381</option>
+      <option value="Villa Club">Villa Club — Paso Morales 294 (esq. Los Patos)</option>
+      <option value="ATEPAM">ATEPAM — Hurlingham</option>
+      <option value="otro">Otro CAPS (escribir manual…)</option>
+    </select>
+    <input type="text" id="caps-custom" placeholder="Nombre del CAPS…" style="display:none;width:auto;min-width:210px;padding:6px 12px;margin:0;border-radius:10px;font-size:.85rem;color:#111827;background:#fff;border:none;">
+  </div>
   <div class="header-row">
     <div id="status-badge" class="status-badge">
       <div class="led"></div>
@@ -147,7 +174,7 @@
 </header>
 
 <nav class="tabs">
- <button class="tab active" data-tab="hta">🩺 Hipertensión</button>
+  <button class="tab active" data-tab="hta">🩺 Hipertensión</button>
   <button class="tab" data-tab="db">🩸 Diabetes</button>
   <button class="tab" data-tab="resumen">📊 Resumen</button>
   <button class="tab" data-tab="conexion">⚙️ Conexión</button>
@@ -178,12 +205,12 @@
         <option value="X">Otro</option>
       </select>
       <div class="row">
-        <div><label>Peso (kg) *</label><input type="number" id="hta-peso" step="0.1" required></div>
-        <div><label>Talla (m) *</label><input type="number" id="hta-talla" step="0.01" required placeholder="Ej. 1.70"></div>
+        <div><label>Peso (kg) *</label><input type="number" id="hta-peso" step="0.1" min="1" max="400" required></div>
+        <div><label>Talla (m) *</label><input type="number" id="hta-talla" step="0.01" min="0.5" max="250" required placeholder="Ej. 1.70"></div>
       </div>
       <div class="row">
-        <div><label>Sistólica *</label><input type="number" id="hta-sis" required></div>
-        <div><label>Diastólica *</label><input type="number" id="hta-dia" required></div>
+        <div><label>Sistólica *</label><input type="number" id="hta-sis" min="50" max="300" required></div>
+        <div><label>Diastólica *</label><input type="number" id="hta-dia" min="30" max="200" required></div>
       </div>
       <label>Teléfono</label>
       <input type="tel" id="hta-tel">
@@ -224,11 +251,11 @@
         <option value="M">Masculino</option>
       </select>
       <div class="row">
-        <div><label>Peso (kg) *</label><input type="number" id="db-peso" step="0.1" required></div>
-        <div><label>Talla (m) *</label><input type="number" id="db-talla" step="0.01" required></div>
+        <div><label>Peso (kg) *</label><input type="number" id="db-peso" step="0.1" min="1" max="400" required></div>
+        <div><label>Talla (m) *</label><input type="number" id="db-talla" step="0.01" min="0.5" max="250" required placeholder="Ej. 1.70"></div>
       </div>
       <label>Cintura (cm) *</label>
-      <input type="number" id="db-cintura" required>
+      <input type="number" id="db-cintura" min="30" max="250" required>
 
       <div class="pregunta">
         <span class="label-q">¿Actividad física ≥30 min/día?</span>
@@ -273,11 +300,12 @@
     <div class="card kpi"><div class="kpi-val" id="kpi-edad">—</div><div class="kpi-label">Edad prom.</div></div>
   </div>
   <div class="card foto-card">
-    <img src="img/caps-adentro.jpg" alt="Actividades en el CAPS Dr. Ángel Bo" onerror="this.parentElement.style.display='none'">
-    <p>CAPS Dr. Ángel Bo — William Morris, Hurlingham</p>
+    <img src="https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=1200&q=80" alt="Actividades de salud y tamizaje" onerror="this.parentElement.style.display='none'">
+    <p id="caps-foto-pie">CAPS Ángel Bo — Potosí y Levalle (B° San Damián)</p>
   </div>
 </section>
-  <!-- PANEL CONEXIÓN -->
+
+<!-- PANEL CONEXIÓN -->
 <section id="panel-conexion" class="panel">
   <div class="card">
     <h2>Conexión con tu planilla</h2>
@@ -291,7 +319,7 @@
     <p id="cfg-msg" style="margin-top:12px;font-weight:600"></p>
   </div>
 </section>
-  </main>
+</main>
 
 <footer class="credit">
   <strong>UNAHUR</strong><br>
@@ -300,9 +328,25 @@
 </footer>
 
 <script>
+const CATALOGO_CAPS = {
+  "Ángel Bo": "Potosí y Levalle (B° San Damián)",
+  "San José Obrero": "Quequén y Levalle",
+  "21 de Agosto": "Granada 2349 (B° El Destino)",
+  "Barrio Mitre": "Palermo 555 (B° Bartolomé Mitre)",
+  "2 de Abril": "La Trilla y Ciudadela (B° 2 de Abril)",
+  "2 de Junio": "Ernesto Plass y Nightingale",
+  "Ramón Carrillo": "Manuela Pedraza 750 (y Niza)",
+  "Eva Perón": "J. Jufré 2263",
+  "El Libertador": "Franklin y Carabelas (B° El Libertador)",
+  "San Damián y Morris": "Ojeda e/ Costanera y Albéniz 2381",
+  "Villa Club": "Paso Morales 294 (esq. Los Patos)",
+  "ATEPAM": "Hurlingham"
+};
+
 const CONFIG = {
   WEB_APP_URL: localStorage.getItem("posta_url") || "",
-  TOKEN: localStorage.getItem("posta_clave") || ""
+  TOKEN: localStorage.getItem("posta_clave") || "",
+  CAPS: localStorage.getItem("posta_caps") || "Ángel Bo"
 };
 
 const LS_HTA = "caps_hta_records";
@@ -311,11 +355,82 @@ let htaRecords = JSON.parse(localStorage.getItem(LS_HTA) || "[]");
 let dbRecords  = JSON.parse(localStorage.getItem(LS_DB)  || "[]");
 let chartHta = null;
 
+const capsSelect = document.getElementById("caps-select");
+const capsCustom = document.getElementById("caps-custom");
+
+function obtenerCapsInfo() {
+  if (capsSelect.value === "otro") {
+    const nombre = capsCustom.value.trim() || "Otro CAPS (Hurlingham)";
+    return { nombre, direccion: "Manual" };
+  }
+  const nombre = capsSelect.value;
+  const direccion = CATALOGO_CAPS[nombre] || "Hurlingham";
+  return { nombre, direccion };
+}
+
+function sincronizarCapsUI() {
+  const info = obtenerCapsInfo();
+  CONFIG.CAPS = info.nombre;
+  localStorage.setItem("posta_caps", info.nombre);
+  document.title = `Posta de Tamizaje — CAPS ${info.nombre} | UNAHUR`;
+  document.getElementById("caps-subtitulo").textContent = `CAPS ${info.nombre} — ${info.direccion}`;
+  document.getElementById("caps-foto-pie").textContent = `CAPS ${info.nombre} — ${info.direccion}`;
+}
+
+function initCapsSelector() {
+  if (Object.prototype.hasOwnProperty.call(CATALOGO_CAPS, CONFIG.CAPS)) {
+    capsSelect.value = CONFIG.CAPS;
+    capsCustom.style.display = "none";
+  } else {
+    capsSelect.value = "otro";
+    capsCustom.style.display = "inline-block";
+    capsCustom.value = CONFIG.CAPS;
+  }
+  sincronizarCapsUI();
+}
+
+capsSelect.addEventListener("change", () => {
+  if (capsSelect.value === "otro") {
+    capsCustom.style.display = "inline-block";
+    capsCustom.focus();
+  } else {
+    capsCustom.style.display = "none";
+  }
+  sincronizarCapsUI();
+});
+
+capsCustom.addEventListener("input", sincronizarCapsUI);
+
+function aplicarFondoTab(tab) {
+  document.body.classList.remove("bg-hta", "bg-db", "bg-resumen", "bg-conexion");
+  document.body.classList.add("bg-" + tab);
+}
+
 function setStatus(state, msg) {
   const badge = document.getElementById("status-badge");
   const text = document.getElementById("status-text");
   badge.className = "status-badge " + state;
   text.textContent = msg;
+}
+
+function calcularIMC(pesoRaw, tallaRaw) {
+  const peso = Number(pesoRaw);
+  let talla = Number(tallaRaw);
+  if (!Number.isFinite(peso) || peso <= 0 || !Number.isFinite(talla) || talla <= 0) return null;
+  if (talla > 3) talla = talla / 100;
+  if (talla < 0.5 || talla > 2.5) return null;
+  return {
+    imc: +(peso / (talla * talla)).toFixed(1),
+    tallaNormalizada: +talla.toFixed(2)
+  };
+}
+
+function formatearResumenClinico(tipo, payload) {
+  const alertaTxt = payload.alerta === "Sí" ? " · ⚠️ ALERTA" : "";
+  if (tipo === "hta") {
+    return `${payload.nombre} (CAPS ${payload.caps}) — ${payload.clasificacion} (IMC ${payload.imc})${alertaTxt}`;
+  }
+  return `${payload.nombre} (CAPS ${payload.caps}) — FINDRISC ${payload.puntaje} pts (${payload.riesgo}, IMC ${payload.imc})${alertaTxt}`;
 }
 
 document.querySelectorAll(".tab").forEach(btn => {
@@ -324,6 +439,7 @@ document.querySelectorAll(".tab").forEach(btn => {
     document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
     btn.classList.add("active");
     document.getElementById("panel-" + btn.dataset.tab).classList.add("active");
+    aplicarFondoTab(btn.dataset.tab);
     if (btn.dataset.tab === "hta") drawChartHta();
   });
 });
@@ -338,11 +454,20 @@ function updateDates() {
 document.getElementById("form-hta").addEventListener("submit", async e => {
   e.preventDefault();
   const btn = e.target.querySelector("button.submit");
+  const resBox = document.getElementById("hta-result");
+
+  const peso = +document.getElementById("hta-peso").value;
+  const calc = calcularIMC(peso, document.getElementById("hta-talla").value);
+  if (!calc) {
+    resBox.className = "result show danger";
+    resBox.innerHTML = "⚠️ Revisá peso y talla (ej. 1.70 m o 170 cm).";
+    return;
+  }
+
   btn.disabled = true; btn.textContent = "Guardando…";
 
-  const peso = +document.getElementById("hta-peso").value, talla = +document.getElementById("hta-talla").value;
-  const imc = +(peso / (talla * talla)).toFixed(1);
-  const sys = +document.getElementById("hta-sis").value, dia = +document.getElementById("hta-dia").value;
+  const sys = +document.getElementById("hta-sis").value;
+  const dia = +document.getElementById("hta-dia").value;
 
   let clasif = "Normal";
   if (sys >= 180 || dia >= 120) clasif = "Crisis";
@@ -352,36 +477,53 @@ document.getElementById("form-hta").addEventListener("submit", async e => {
   else if (sys < 90 || dia < 60) clasif = "Hipotensión";
 
   const alerta = ["Crisis", "HTA Grado 2", "Hipotensión"].includes(clasif) ? "Sí" : "No";
+  const capsInfo = obtenerCapsInfo();
 
   const payload = {
     id: Date.now().toString(),
     fecha: new Date().toISOString(),
-    nombre: document.getElementById("hta-nombre").value,
+    caps: capsInfo.nombre,
+    capsDireccion: capsInfo.direccion,
+    nombre: document.getElementById("hta-nombre").value.trim(),
     edad: +document.getElementById("hta-edad").value,
     sexo: document.getElementById("hta-sexo").value,
-    peso, talla, imc, sistolica: sys, diastolica: dia, clasificacion: clasif, alerta,
-    telefono: document.getElementById("hta-tel").value
+    peso,
+    talla: calc.tallaNormalizada,
+    imc: calc.imc,
+    sistolica: sys,
+    diastolica: dia,
+    clasificacion: clasif,
+    alerta,
+    telefono: document.getElementById("hta-tel").value.trim()
   };
 
   await enviarDatos("hta", payload);
 
   btn.disabled = false; btn.textContent = "💾 Guardar control";
   e.target.reset(); renderizarTodo();
-  setTimeout(() => document.getElementById("hta-result").className = "result", 5000);
+  setTimeout(() => { resBox.className = "result"; }, 6500);
 });
 
 document.getElementById("form-db").addEventListener("submit", async e => {
   e.preventDefault();
   const btn = e.target.querySelector("button.submit");
+  const resBox = document.getElementById("db-result");
+
+  const peso = +document.getElementById("db-peso").value;
+  const calc = calcularIMC(peso, document.getElementById("db-talla").value);
+  if (!calc) {
+    resBox.className = "result show danger";
+    resBox.innerHTML = "⚠️ Revisá peso y talla (ej. 1.70 m o 170 cm).";
+    return;
+  }
+
   btn.disabled = true; btn.textContent = "Guardando…";
 
-  const peso = +document.getElementById("db-peso").value, talla = +document.getElementById("db-talla").value;
-  const imc = +(peso / (talla * talla)).toFixed(1);
   let pts = 0;
-
   const edad = +document.getElementById("db-edad").value;
   pts += edad < 45 ? 0 : edad < 55 ? 2 : edad < 65 ? 3 : 4;
-  pts += imc < 25 ? 0 : imc < 30 ? 1 : 3;
+  pts += calc.imc < 25 ? 0 : calc.imc < 30 ? 1 : 3;
+
   const sexo = document.getElementById("db-sexo").value;
   const cintura = +document.getElementById("db-cintura").value;
   pts += (sexo === "M") ? (cintura < 94 ? 0 : cintura < 102 ? 3 : 4) : (cintura < 80 ? 0 : cintura < 88 ? 3 : 4);
@@ -394,32 +536,47 @@ document.getElementById("form-db").addEventListener("submit", async e => {
 
   const riesgo = pts < 7 ? "Bajo" : pts < 12 ? "Moderado" : pts < 15 ? "Alto" : "Muy alto";
   const alerta = pts >= 15 ? "Sí" : "No";
+  const capsInfo = obtenerCapsInfo();
 
   const payload = {
     id: Date.now().toString(),
     fecha: new Date().toISOString(),
-    nombre: document.getElementById("db-nombre").value,
-    edad, sexo, peso, talla, imc, cintura, puntaje: pts, riesgo, alerta,
-    telefono: document.getElementById("db-tel").value
+    caps: capsInfo.nombre,
+    capsDireccion: capsInfo.direccion,
+    nombre: document.getElementById("db-nombre").value.trim(),
+    edad,
+    sexo,
+    peso,
+    talla: calc.tallaNormalizada,
+    imc: calc.imc,
+    cintura,
+    puntaje: pts,
+    riesgo,
+    alerta,
+    telefono: document.getElementById("db-tel").value.trim()
   };
 
   await enviarDatos("db", payload);
 
   btn.disabled = false; btn.textContent = "💾 Guardar tamizaje";
   e.target.reset(); renderizarTodo();
-  setTimeout(() => document.getElementById("db-result").className = "result", 5000);
+  setTimeout(() => { resBox.className = "result"; }, 6500);
 });
 
 async function enviarDatos(tipo, payload) {
-   if (!CONFIG.WEB_APP_URL) {
+  const resBox = document.getElementById(tipo + "-result");
+  const resumen = formatearResumenClinico(tipo, payload);
+
+  if (!CONFIG.WEB_APP_URL) {
     if (tipo === "hta") { htaRecords.push(payload); localStorage.setItem(LS_HTA, JSON.stringify(htaRecords)); }
     else { dbRecords.push(payload); localStorage.setItem(LS_DB, JSON.stringify(dbRecords)); }
-    alert("Todavía no hay conexión con la planilla. El registro quedó en este dispositivo. Andá a la pestaña Conexión.");
+    setStatus("local", "Sin conexión (Modo Local)");
+    resBox.className = "result show danger";
+    resBox.innerHTML = `📱 Guardado local (sin planilla).<br>${resumen}`;
     return false;
   }
 
   setStatus("saving", "Guardando en la nube...");
-  const resBox = document.getElementById(tipo + "-result");
 
   try {
     const res = await fetch(CONFIG.WEB_APP_URL, {
@@ -433,7 +590,7 @@ async function enviarDatos(tipo, payload) {
 
     setStatus("cloud", "Conectado a la Nube");
     resBox.className = "result show ok";
-    resBox.innerHTML = `☁️ Guardado en la nube.<br>${payload.nombre}`;
+    resBox.innerHTML = `☁️ Guardado en la nube.<br>${resumen}`;
     return true;
 
   } catch (err) {
@@ -444,7 +601,7 @@ async function enviarDatos(tipo, payload) {
     else { dbRecords.push(payload); localStorage.setItem(LS_DB, JSON.stringify(dbRecords)); }
 
     resBox.className = "result show danger";
-    resBox.innerHTML = `📱 Guardado local (falló internet).<br>${payload.nombre}`;
+    resBox.innerHTML = `📱 Guardado local (falló internet).<br>${resumen}`;
     return false;
   }
 }
@@ -484,9 +641,12 @@ function drawChartHta() {
   });
 }
 
+initCapsSelector();
+aplicarFondoTab("hta");
 updateDates();
 setInterval(updateDates, 60000);
 renderizarTodo();
+
 function guardarConexion() {
   const url = document.getElementById("cfg-url").value.trim();
   const clave = document.getElementById("cfg-clave").value.trim();
@@ -526,10 +686,11 @@ async function probarConexion() {
   }
 }
 
-// Al abrir: muestra lo guardado y, si no hay conexión, abre la pestaña Conexión.
 document.getElementById("cfg-url").value = CONFIG.WEB_APP_URL;
 document.getElementById("cfg-clave").value = CONFIG.TOKEN;
-if (!CONFIG.WEB_APP_URL) document.querySelector('[data-tab="conexion"]').click();
+if (!CONFIG.WEB_APP_URL) {
+  document.querySelector('[data-tab="conexion"]').click();
+}
 </script>
 </body>
 </html>
