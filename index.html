@@ -19,62 +19,22 @@
     --muted: #64748b;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  body {
-    background: var(--bg);
-    color: var(--text);
-    padding-bottom: 40px;
-    line-height: 1.45;
-  }
-  body.theme-dark {
-    --bg: #0f172a;
-    --card: #1e293b;
-    --border: #334155;
-    --text: #f1f5f9;
-    --muted: #94a3b8;
-  }
-  header {
-    background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
-    color: #f8fafc;
-    padding: 20px;
-    text-align: center;
-    border-bottom: 3px solid var(--accent);
-  }
+  body { background: var(--bg); color: var(--text); padding-bottom: 40px; line-height: 1.45; }
+  body.theme-dark { --bg: #0f172a; --card: #1e293b; --border: #334155; --text: #f1f5f9; --muted: #94a3b8; }
+  header { background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); color: #f8fafc; padding: 20px; text-align: center; border-bottom: 3px solid var(--accent); }
   header h1 { font-size: 1.35rem; font-weight: 700; margin-bottom: 6px; }
   .header-row { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-
-  .status-badge {
-    display: inline-flex; align-items: center; gap: 8px;
-    font-size: .8rem; padding: 6px 14px; border-radius: 20px;
-    background: rgba(15,23,42,.55); color: #f1f5f9; font-weight: 600;
-    border: 1px solid rgba(255,255,255,.14);
-  }
+  .status-badge { display: inline-flex; align-items: center; gap: 8px; font-size: .8rem; padding: 6px 14px; border-radius: 20px; background: rgba(15,23,42,.55); color: #f1f5f9; font-weight: 600; border: 1px solid rgba(255,255,255,.14); }
   .led { width: 10px; height: 10px; border-radius: 50%; background: #94a3b8; }
   .status-badge.cloud .led { background: #14b8a6; }
   .status-badge.local .led { background: #ef4444; }
   .status-badge.saving .led { background: #f59e0b; animation: pulse 1s infinite; }
   @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.35; } 100% { opacity: 1; } }
-
-  .clock-badge {
-    display: inline-flex; align-items: center; font-size: .78rem;
-    padding: 5px 12px; border-radius: 20px;
-    background: rgba(255,255,255,.12); color: #e2e8f0; font-weight: 600;
-  }
-
-  nav.tabs {
-    display: none; background: var(--card);
-    border-bottom: 1px solid var(--border);
-    position: sticky; top: 0; z-index: 10;
-  }
+  .clock-badge { display: inline-flex; align-items: center; font-size: .78rem; padding: 5px 12px; border-radius: 20px; background: rgba(255,255,255,.12); color: #e2e8f0; font-weight: 600; }
+  nav.tabs { display: none; background: var(--card); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10; }
   nav.tabs.show { display: flex; }
-  nav.tabs button {
-    flex: 1; padding: 14px 6px; font-size: .92rem; font-weight: 600;
-    border: none; background: transparent; cursor: pointer;
-    color: var(--muted); border-bottom: 3px solid transparent; transition: .18s;
-  }
-  nav.tabs button.active {
-    color: var(--text); border-bottom-color: var(--accent); background: rgba(148,163,184,.1);
-  }
-
+  nav.tabs button { flex: 1; padding: 14px 6px; font-size: .92rem; font-weight: 600; border: none; background: transparent; cursor: pointer; color: var(--muted); border-bottom: 3px solid transparent; transition: .18s; }
+  nav.tabs button.active { color: var(--text); border-bottom-color: var(--accent); background: rgba(148,163,184,.1); }
   main { max-width: 1120px; margin: 0 auto; padding: 18px; }
   .panel { display: none; }
   .panel.active { display: block; }
@@ -83,101 +43,53 @@
   @media(max-width: 900px) { .grid-4 { grid-template-columns: 1fr 1fr; } }
   @media(max-width: 800px) { .grid { grid-template-columns: 1fr; } }
   @media(max-width: 500px) { .grid-4 { grid-template-columns: 1fr; } }
-
-  .card {
-    background: var(--card); border: 1px solid var(--border);
-    border-radius: 10px; padding: 20px; margin-bottom: 16px;
-  }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 20px; margin-bottom: 16px; }
   .card h2 { font-size: 1.1rem; margin-bottom: 14px; color: var(--text); }
-
   label { display: block; font-size: .85rem; font-weight: 600; margin-bottom: 4px; color: var(--muted); }
-  input, select {
-    width: 100%; padding: 11px 12px; font-size: .98rem;
-    border: 1.5px solid var(--border); border-radius: 8px;
-    margin-bottom: 12px; background: var(--card); color: var(--text);
-  }
+  input, select { width: 100%; padding: 11px 12px; font-size: .98rem; border: 1.5px solid var(--border); border-radius: 8px; margin-bottom: 12px; background: var(--card); color: var(--text); }
   input:focus, select:focus { outline: none; border-color: var(--accent); }
   .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-
-  button.submit {
-    width: 100%; padding: 13px; font-size: .98rem; font-weight: 700;
-    background: var(--primary); color: #fff; border: none;
-    border-radius: 8px; cursor: pointer; transition: .18s; margin-top: 6px;
-  }
+  button.submit { width: 100%; padding: 13px; font-size: .98rem; font-weight: 700; background: var(--primary); color: #fff; border: none; border-radius: 8px; cursor: pointer; transition: .18s; margin-top: 6px; }
   button.submit:hover { background: var(--primary-hover); }
   button.secondary-btn { background: var(--secondary); }
   button.accent-btn { background: var(--accent); }
   button.outline-btn { background: transparent; color: var(--text); border: 1.5px solid var(--border); }
-
-  .link-btn {
-    background: none; border: none; color: var(--accent); font-weight: 700;
-    cursor: pointer; text-decoration: underline; font-size: .92rem; padding: 6px 0;
-  }
-
+  .link-btn { background: none; border: none; color: var(--accent); font-weight: 700; cursor: pointer; text-decoration: underline; font-size: .92rem; padding: 6px 0; }
   .result { margin-top: 14px; padding: 13px; border-radius: 8px; font-weight: 600; text-align: center; font-size: .95rem; display: none; }
   .result.show { display: block; }
   .result.ok { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
   .result.danger { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
-  .wa-btn {
-    display: inline-block; margin-top: 10px; padding: 9px 14px; border-radius: 8px;
-    background: #0f766e; color: #fff; text-decoration: none; font-size: .88rem; font-weight: 700;
-  }
-
+  .wa-btn { display: inline-block; margin-top: 10px; padding: 9px 14px; border-radius: 8px; background: #0f766e; color: #fff; text-decoration: none; font-size: .88rem; font-weight: 700; }
   .counter { font-size: 2rem; font-weight: 700; color: var(--text); text-align: center; }
   .counter-label { text-align: center; font-size: .85rem; color: var(--muted); margin-bottom: 12px; }
-  .queue-box {
-    margin-top: 12px; padding: 12px; border-radius: 8px;
-    background: rgba(148,163,184,.12); border: 1px solid var(--border); font-size: .88rem;
-  }
+  .queue-box { margin-top: 12px; padding: 12px; border-radius: 8px; background: rgba(148,163,184,.12); border: 1px solid var(--border); font-size: .88rem; }
   .chart-wrap { position: relative; height: 270px; margin-top: 10px; }
-
-  .auto-fecha-info {
-    display: flex; align-items: center; gap: 12px; padding: 11px 14px;
-    background: rgba(148,163,184,.12); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 14px;
-  }
+  .auto-fecha-info { display: flex; align-items: center; gap: 12px; padding: 11px 14px; background: rgba(148,163,184,.12); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 14px; }
   .auto-fecha-label { font-size: .74rem; color: var(--muted); font-weight: 700; text-transform: uppercase; }
   .auto-fecha-value { font-size: .95rem; font-weight: 700; color: var(--text); margin-top: 2px; }
-
   .pregunta { padding: 10px 0; border-bottom: 1px solid var(--border); }
   .pregunta:last-child { border-bottom: none; }
   .pregunta .label-q { font-size: .88rem; font-weight: 600; margin-bottom: 6px; display: block; color: var(--text); }
   .opts { display: flex; gap: 8px; flex-wrap: wrap; }
-  .opts label {
-    flex: 1; min-width: 70px; padding: 10px; background: rgba(148,163,184,.12);
-    border: 1.5px solid var(--border); border-radius: 8px;
-    text-align: center; cursor: pointer; font-size: .85rem; font-weight: 500; margin: 0; color: var(--text);
-  }
+  .opts label { flex: 1; min-width: 70px; padding: 10px; background: rgba(148,163,184,.12); border: 1.5px solid var(--border); border-radius: 8px; text-align: center; cursor: pointer; font-size: .85rem; font-weight: 500; margin: 0; color: var(--text); }
   .opts input[type=radio] { display: none; }
   .opts label:has(input:checked) { background: var(--primary); color: #fff; border-color: var(--primary); }
-
   .kpi { text-align: center; padding: 20px 10px; }
   .kpi-val { font-size: 2rem; font-weight: 700; color: var(--text); line-height: 1.1; }
   .kpi-label { font-size: .78rem; color: var(--muted); margin-top: 6px; text-transform: uppercase; }
-
   .filter-bar { display: flex; gap: 12px; flex-wrap: wrap; align-items: end; }
   .filter-bar > div { flex: 1; min-width: 180px; }
   .filter-bar label { margin-bottom: 4px; }
   .filter-bar input, .filter-bar select { margin-bottom: 0; }
-
   .action-bar { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
   .action-bar button { flex: 1; min-width: 170px; margin-top: 0; }
-
   .table-wrap { overflow-x: auto; margin-top: 10px; }
   table.balance-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
-  table.balance-table th, table.balance-table td {
-    border: 1px solid var(--border); padding: 9px 10px; text-align: left;
-  }
+  table.balance-table th, table.balance-table td { border: 1px solid var(--border); padding: 9px 10px; text-align: left; }
   table.balance-table th { background: rgba(148,163,184,.18); font-weight: 700; }
-
   .print-header { display: none; margin-bottom: 16px; border-bottom: 2px solid #1e293b; padding-bottom: 10px; }
   .auth-box { max-width: 460px; margin: 24px auto; }
-
-  footer.credit {
-    text-align: center; padding: 24px 18px; margin-top: 36px;
-    background: var(--primary); color: #e2e8f0; font-size: .85rem;
-    border-top: 3px solid var(--accent);
-  }
-
+  footer.credit { text-align: center; padding: 24px 18px; margin-top: 36px; background: var(--primary); color: #e2e8f0; font-size: .85rem; border-top: 3px solid var(--accent); }
   @media print {
     body { background: #fff !important; color: #0f172a !important; padding-bottom: 0; }
     header, nav.tabs, footer.credit, .no-print { display: none !important; }
@@ -211,7 +123,6 @@
 </nav>
 
 <main>
-  <!-- PANTALLA 1: INICIAR SESIÓN -->
   <section id="panel-login" class="panel active">
     <div class="auth-box card">
       <h2>Iniciar sesión</h2>
@@ -228,7 +139,6 @@
     </div>
   </section>
 
-  <!-- PANTALLA 2: CREAR USUARIO -->
   <section id="panel-registro" class="panel">
     <div class="auth-box card">
       <h2>Crear usuario</h2>
@@ -249,7 +159,6 @@
     </div>
   </section>
 
-  <!-- PANTALLA 3: CONTEXTO -->
   <section id="panel-inicio" class="panel">
     <div class="grid">
       <div class="card">
@@ -314,7 +223,6 @@
     </div>
   </section>
 
-  <!-- PANTALLA 4A: HIPERTENSIÓN -->
   <section id="panel-hta" class="panel">
     <div class="grid">
       <form id="form-hta" class="card" autocomplete="off">
@@ -323,10 +231,12 @@
           <span>📅</span>
           <div><div class="auto-fecha-label">Fecha automática</div><div class="auto-fecha-value" id="hta-fecha-preview">—</div></div>
         </div>
+        <div class="row">
+          <div><label>DNI (sin puntos) *</label><input type="text" id="hta-dni" inputmode="numeric" pattern="[0-9]{7,10}" required placeholder="Ej. 35123456"></div>
+          <div><label>Edad *</label><input type="number" id="hta-edad" min="1" max="120" required></div>
+        </div>
         <label>Nombre y apellido *</label>
         <input type="text" id="hta-nombre" required placeholder="Nombre y apellido">
-        <label>Edad *</label>
-        <input type="number" id="hta-edad" min="1" max="120" required>
         <label>Sexo *</label>
         <select id="hta-sexo" required>
           <option value="">Elegir…</option><option value="F">Femenino</option><option value="M">Masculino</option><option value="X">Otro</option>
@@ -354,7 +264,6 @@
     <div class="card"><h2>Clasificación PA (sesión)</h2><div class="chart-wrap"><canvas id="hta-chart"></canvas></div></div>
   </section>
 
-  <!-- PANTALLA 4B: DIABETES -->
   <section id="panel-db" class="panel">
     <div class="grid">
       <form id="form-db" class="card" autocomplete="off">
@@ -363,10 +272,12 @@
           <span>📅</span>
           <div><div class="auto-fecha-label">Fecha automática</div><div class="auto-fecha-value" id="db-fecha-preview">—</div></div>
         </div>
+        <div class="row">
+          <div><label>DNI (sin puntos) *</label><input type="text" id="db-dni" inputmode="numeric" pattern="[0-9]{7,10}" required placeholder="Ej. 35123456"></div>
+          <div><label>Edad *</label><input type="number" id="db-edad" min="1" max="120" required></div>
+        </div>
         <label>Nombre y apellido *</label>
         <input type="text" id="db-nombre" required placeholder="Nombre y apellido">
-        <label>Edad *</label>
-        <input type="number" id="db-edad" min="1" max="120" required>
         <label>Sexo *</label>
         <select id="db-sexo" required><option value="">Elegir…</option><option value="F">Femenino</option><option value="M">Masculino</option></select>
         <div class="row">
@@ -394,7 +305,6 @@
     </div>
   </section>
 
-  <!-- PANTALLA 4C: RESUMEN -->
   <section id="panel-resumen" class="panel">
     <div id="print-header" class="print-header">
       <h2 style="margin-bottom:4px;">Balance Epidemiológico — Posta de Tamizaje (UNAHUR)</h2>
@@ -523,6 +433,7 @@ const regionInput = document.getElementById("region-input");
 const capsSelect = document.getElementById("caps-select");
 const capsCustom = document.getElementById("caps-custom");
 
+function normalizarDni(v) { return String(v || "").replace(/\D/g, "").slice(0, 10); }
 function estaAutenticado() { return Boolean(AUTH && AUTH.email && AUTH.token); }
 
 function aplicarColores() {
@@ -719,7 +630,8 @@ function calcularIMC(pesoRaw, tallaRaw) {
 }
 
 function encolarPendiente(tipo, payload) {
-  if (!pendingQueue.some(i => i.payload && i.payload.id === payload.id)) {
+  const key = `${tipo}:${payload.dni}:${String(payload.fecha || "").slice(0, 10)}`;
+  if (!pendingQueue.some(i => i.payload && `${i.tipo}:${i.payload.dni}:${String(i.payload.fecha || "").slice(0, 10)}` === key)) {
     pendingQueue.push({ tipo, payload, auth: { email: AUTH.email, token: AUTH.token }, region: CONFIG.REGION });
     localStorage.setItem(LS_PENDING, JSON.stringify(pendingQueue));
   }
@@ -743,7 +655,7 @@ function buildWhatsAppAlertLink(tipo, payload) {
   const detalle = tipo === "hta"
     ? `PA ${payload.sistolica}/${payload.diastolica} mmHg (${payload.clasificacion})`
     : `FINDRISC ${payload.puntaje} pts (${payload.riesgo})`;
-  const txt = `Alerta Posta (${CONFIG.REGION} - ${payload.caps}): ${payload.nombre}, ${payload.edad}a, ${detalle}. Tel: ${payload.telefono || "s/d"}. Gestionar turno.`;
+  const txt = `Alerta Posta (${CONFIG.REGION} - ${payload.caps}): ${payload.nombre} (DNI ${payload.dni}), ${payload.edad}a, ${detalle}. Tel: ${payload.telefono || "s/d"}. Gestionar turno.`;
   return `https://wa.me/${digits}?text=${encodeURIComponent(txt)}`;
 }
 
@@ -766,7 +678,7 @@ async function enviarDatos(tipo, payload) {
       if (wa) extra += `<br><a class="wa-btn" target="_blank" rel="noopener" href="${wa}">Avisar por WhatsApp para turno</a>`;
     }
     resBox.className = payload.alerta === "Sí" ? "result show danger" : "result show ok";
-    resBox.innerHTML = `Guardado (${CONFIG.REGION} · ${CONFIG.CAPS}).${extra}`;
+    resBox.innerHTML = `Guardado DNI ${payload.dni} (${CONFIG.REGION} · ${CONFIG.CAPS}).${extra}`;
   } catch (err) {
     encolarPendiente(tipo, payload);
     setStatus("local", "Pendiente");
@@ -923,9 +835,9 @@ function exportarBalanceCSV() {
     ...filtrarRegistros(base.hta, capsFiltro, anioFiltro, mesFiltro).map(r => ({ ...r, tipo: "HTA" })),
     ...filtrarRegistros(base.db,  capsFiltro, anioFiltro, mesFiltro).map(r => ({ ...r, tipo: "Diabetes" }))
   ];
-  const headers = ["Tipo", "Fecha", "CAPS", "Edad", "Sexo", "Clasificacion_o_Riesgo", "Alerta", "Operador"];
+  const headers = ["Tipo", "DNI", "Fecha", "CAPS", "Edad", "Sexo", "Clasificacion_o_Riesgo", "Alerta", "Operador"];
   const esc = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
-  const lines = [headers.map(esc).join(";"), ...rows.map(r => [r.tipo, r.fecha, r.caps, r.edad, r.sexo, r.tipo === "HTA" ? r.clasificacion : r.riesgo, r.alerta, r.usuarioNombre || r.usuarioEmail || ""].map(esc).join(";"))];
+  const lines = [headers.map(esc).join(";"), ...rows.map(r => [r.tipo, r.dni || "", r.fecha, r.caps, r.edad, r.sexo, r.tipo === "HTA" ? r.clasificacion : r.riesgo, r.alerta, r.usuarioNombre || r.usuarioEmail || ""].map(esc).join(";"))];
   const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
@@ -946,7 +858,8 @@ function importarBalanceCSV(event) {
     for (let i = 1; i < lines.length; i++) {
       const vals = lines[i].split(sep).map(v => v.replace(/^"|"$/g, "").trim());
       const get = n => vals[cols.indexOf(n)] || "";
-      const rec = { id: "imp-" + i, fecha: get("fecha") || new Date().toISOString(), caps: get("caps") || "Importado", edad: Number(get("edad")) || 0, sexo: get("sexo") || "X", clasificacion: get("clasificacion_o_riesgo"), riesgo: get("clasificacion_o_riesgo"), alerta: get("alerta") || "No", usuarioNombre: get("operador") || "CSV" };
+      const dni = normalizarDni(get("dni"));
+      const rec = { dni, id: dni || ("imp-" + i), fecha: get("fecha") || new Date().toISOString(), caps: get("caps") || "Importado", edad: Number(get("edad")) || 0, sexo: get("sexo") || "X", clasificacion: get("clasificacion_o_riesgo"), riesgo: get("clasificacion_o_riesgo"), alerta: get("alerta") || "No", usuarioNombre: get("operador") || "CSV" };
       if ((get("tipo") || "hta").toLowerCase().includes("diab")) dbImp.push(rec); else htaImp.push(rec);
     }
     htaCentral = htaImp; dbCentral = dbImp;
@@ -979,6 +892,8 @@ function updateDates() {
 document.getElementById("form-hta").addEventListener("submit", async e => {
   e.preventDefault();
   const resBox = document.getElementById("hta-result");
+  const dni = normalizarDni(document.getElementById("hta-dni").value);
+  if (dni.length < 7) { resBox.className = "result show danger"; resBox.innerHTML = "Ingresá un DNI válido (7 a 10 números)."; return; }
   const calc = calcularIMC(document.getElementById("hta-peso").value, document.getElementById("hta-talla").value);
   if (!calc) { resBox.className = "result show danger"; resBox.innerHTML = "Revisá peso y talla."; return; }
   const sys = +document.getElementById("hta-sis").value, dia = +document.getElementById("hta-dia").value;
@@ -990,7 +905,7 @@ document.getElementById("form-hta").addEventListener("submit", async e => {
   else if (sys < 90 || dia < 60) clasif = "Hipotensión";
   const alerta = ["Crisis", "HTA Grado 2", "Hipotensión"].includes(clasif) ? "Sí" : "No";
   await enviarDatos("hta", {
-    id: Date.now().toString(), fecha: new Date().toISOString(),
+    dni, id: dni, fecha: new Date().toISOString(),
     nombre: document.getElementById("hta-nombre").value.trim(), edad: +document.getElementById("hta-edad").value,
     sexo: document.getElementById("hta-sexo").value, peso: +document.getElementById("hta-peso").value,
     talla: calc.tallaNormalizada, imc: calc.imc, sistolica: sys, diastolica: dia, clasificacion: clasif, alerta,
@@ -1002,6 +917,8 @@ document.getElementById("form-hta").addEventListener("submit", async e => {
 document.getElementById("form-db").addEventListener("submit", async e => {
   e.preventDefault();
   const resBox = document.getElementById("db-result");
+  const dni = normalizarDni(document.getElementById("db-dni").value);
+  if (dni.length < 7) { resBox.className = "result show danger"; resBox.innerHTML = "Ingresá un DNI válido (7 a 10 números)."; return; }
   const calc = calcularIMC(document.getElementById("db-peso").value, document.getElementById("db-talla").value);
   if (!calc) { resBox.className = "result show danger"; resBox.innerHTML = "Revisá peso y talla."; return; }
   let pts = 0;
@@ -1017,7 +934,7 @@ document.getElementById("form-db").addEventListener("submit", async e => {
   pts += +document.querySelector('input[name="db-fam"]:checked').value;
   const riesgo = pts < 7 ? "Bajo" : pts < 12 ? "Moderado" : pts < 15 ? "Alto" : "Muy alto";
   await enviarDatos("db", {
-    id: Date.now().toString(), fecha: new Date().toISOString(),
+    dni, id: dni, fecha: new Date().toISOString(),
     nombre: document.getElementById("db-nombre").value.trim(), edad, sexo, peso: +document.getElementById("db-peso").value,
     talla: calc.tallaNormalizada, imc: calc.imc, cintura, puntaje: pts, riesgo, alerta: pts >= 15 ? "Sí" : "No",
     telefono: document.getElementById("db-tel").value.trim()
